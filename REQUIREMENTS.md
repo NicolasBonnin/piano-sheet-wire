@@ -1,6 +1,6 @@
 # Note Reading Trainer — Requirements (v0)
 
-A web-based note-reading drill, modeled on musictheory.net's "Keyboard Reverse" exercise. It adds per-answer metrics and adaptive practice, so the trainer pushes you on notes you miss or answer slowly.
+A web-based note-reading drill, modeled on musictheory.net's ["Keyboard Reverse" exercise](https://www.musictheory.net/exercises/keyboard-reverse). It adds per-answer metrics and adaptive practice, so the trainer pushes you on notes you miss or answer slowly.
 
 **Status:** Draft. See [Open questions](#open-questions) before implementation.
 
