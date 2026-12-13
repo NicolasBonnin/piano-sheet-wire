@@ -1,5 +1,6 @@
 import { useState, type PointerEvent } from 'react';
 import { isBlackKey, keyName } from './music';
+import { displayName, type NoteNames } from './names';
 
 const WHITE_WIDTH = 45;
 const WHITE_HEIGHT = 206;
@@ -13,13 +14,14 @@ const BLACK_OFFSET: Record<number, number> = { 1: -3, 3: 4, 6: -4, 8: 0, 10: 4 }
 interface Props {
   firstKey: number;
   lastKey: number;
+  names: NoteNames;
   wrongKeys: number[];
   /** The key just answered correctly, while it's lit. */
   rightKey: number | undefined;
   onPress: (key: number) => void;
 }
 
-export function Keyboard({ firstKey, lastKey, wrongKeys, rightKey, onPress }: Props) {
+export function Keyboard({ firstKey, lastKey, names, wrongKeys, rightKey, onPress }: Props) {
   // The key under a held click or finger. It only counts once released, so you
   // can slide to another key, or off the piano to cancel.
   const [heldKey, setHeldKey] = useState<number>();
@@ -43,7 +45,7 @@ export function Keyboard({ firstKey, lastKey, wrongKeys, rightKey, onPress }: Pr
   const keyProps = (key: number, color: 'white' | 'black') => ({
     className: `key ${color}${mark(key)}${key === heldKey ? ' held' : ''}`,
     role: 'button',
-    'aria-label': keyName(key),
+    'aria-label': displayName(keyName(key), names),
     onPointerDown: (event: PointerEvent) => {
       if (event.button !== 0) return;
       // Touches stay tied to the first key unless released from it.
@@ -87,7 +89,7 @@ export function Keyboard({ firstKey, lastKey, wrongKeys, rightKey, onPress }: Pr
           />
           {key % 12 === 0 && (
             <text x={x + WHITE_WIDTH / 2} y={WHITE_HEIGHT - 13}>
-              {keyName(key)}
+              {displayName(keyName(key), names)}
             </text>
           )}
           {key === MIDDLE_C && <circle cx={x + WHITE_WIDTH / 2} cy={WHITE_HEIGHT - 6} r={1.8} />}

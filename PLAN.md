@@ -2,7 +2,7 @@
 
 How to build what [REQUIREMENTS.md](REQUIREMENTS.md) describes.
 
-**Status:** The drill (blocks 1–5) is released at <https://nicolasbonnin.github.io/piano-sheet-wire/>. Metrics and adaptive practice come next.
+**Status:** Everything planned for v0 is built: the drill, sessions, the learning engine, settings and progress. Live at <https://nicolasbonnin.github.io/piano-sheet-wire/>.
 
 ## Stack
 
@@ -19,9 +19,9 @@ How to build what [REQUIREMENTS.md](REQUIREMENTS.md) describes.
 
 The drill logic (picking notes, scoring, mastery, stats) is plain TypeScript with no React in it, so it can be tested and tuned on its own.
 
-**Differs from the requirements:** §2 puts all data in `localStorage`. The answer log will go in IndexedDB, because `localStorage` holds only about 5 MB and the whole log would be rewritten on every answer.
+**Differs from the requirements:** §2 puts all data in `localStorage`. The answer log is in IndexedDB, because `localStorage` holds only about 5 MB and the whole log would be rewritten on every answer.
 
-## Now: a working drill
+## The drill
 
 1. **Static screen.** Staff, clef, note and piano.
 2. **Any note.** Random notes with ledger lines, sharps and flats, plus tested pitch logic.
@@ -34,26 +34,33 @@ How it behaves:
 - **Wrong answer (Q1):** you keep clicking until you find the right key. Each wrong click is a strike.
 - **Right answer (Q5):** the next note appears at once. Sound plays with the answer, not when the note is shown.
 - **Answering:** the key counts on release. While holding, you can slide to another key, or off the piano to cancel.
-- **Range:** C4–A5 in treble and E2–C4 in bass, one ledger line each way. Naturals, sharps and flats are mixed.
-- **Nothing is saved.** The score resets on reload.
+- **Range:** C4–A5 in treble and E2–C4 in bass by default, one ledger line each way. Settings can widen it to G3–C6 and C2–E4.
+- **Note names:** Do Re Mi by default, C D E in settings. The answer log always uses letters.
+
+## Log and sessions (R10–R15)
+
+- **Start and end (R11):** the first note appears on Start, so its time is fair. A session ends with End, by closing the page, or after 2 minutes without an answer. Outside a session the piano plays but nothing counts.
+- **What's saved:** every answer, right or wrong, the moment it's given.
+- **Response time (Q6):** from the note appearing to the key being released. Averages count right answers only; wrong clicks are saved with their own time. Time in another tab doesn't count.
+- **Accuracy:** right answers out of all answers, so three strikes on one note count three times.
+- **Summary:** shown when a session ends. After a reload, the last session is shown.
 
 ## Release
 
 The repo is public. Every push to `master` runs the tests, builds the site and deploys it to GitHub Pages (`.github/workflows/deploy.yml`).
 
+## Learning engine, settings and progress (R16–R30)
+
+[ENGINE.md](ENGINE.md) has every rule. The open questions were settled like this:
+
+| Question | Answer |
+|---|---|
+| Q2. Slow answer is a strike? | No. It earns fewer points and comes back sooner |
+| Q3. Settings in v0 | The §8 table, plus note names and how new notes join |
+| Q4. New notes | They unlock as you improve. "All at once" is a setting |
+| Q7. Mastery threshold | 5 fast answers in a row |
+| R22. Target time | Personal, moving towards the 1 second goal |
+
 ## Later
 
-1. **Log and sessions.** Save every answer, show the session summary (R10–R15).
-2. **Adaptive practice.** Weights, returning notes, mastery (R22–R27).
-3. **Settings.** Range, accidentals, positions, next-question timing (R30, §8).
-4. **Progress.** Per-note stats, history, streak, heatmap, weakest notes (R16–R21, R28–R29).
-
-Suggested answers to the questions still open, not confirmed:
-
-| Question | Suggestion |
-|---|---|
-| Q2. Slow answer is a strike? | No, it only affects stats and weighting |
-| Q3. Settings in v0 | The §8 table as it is |
-| Q4. New notes | (b) Fixed range set by the user |
-| Q6. Response time | Time to the correct click; wrong clicks are logged with their own time |
-| Q7. Mastery threshold | 5, kept in one constant |
+The ideas in §9 of the requirements: CSV export, computer keyboard and MIDI input, grand staff, sync, note names on the keys, key signatures.

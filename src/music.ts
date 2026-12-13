@@ -11,24 +11,24 @@ export interface Note {
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const SEMITONES = [0, 2, 4, 5, 7, 9, 11];
 const KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const ACCIDENTALS: Accidental[] = [-1, 0, 1];
 
 interface ClefLayout {
   /** Step of the bottom staff line. */
   bottomLine: number;
-  /** Notes the drill asks for: the staff plus one ledger line each way. */
-  lowestStep: number;
-  highestStep: number;
+  /** Lowest and highest steps practised by default: one ledger line each way. */
+  defaultRange: [number, number];
+  /** The furthest the range can be widened. */
+  widestRange: [number, number];
   /** Keys on the piano, as MIDI numbers. Both ends are Cs. */
   firstKey: number;
   lastKey: number;
 }
 
 export const CLEFS: Record<Clef, ClefLayout> = {
-  // Bottom line E4, notes C4–A5, piano C3–C6.
-  treble: { bottomLine: 30, lowestStep: 28, highestStep: 40, firstKey: 48, lastKey: 84 },
-  // Bottom line G2, notes E2–C4, piano C2–C5.
-  bass: { bottomLine: 18, lowestStep: 16, highestStep: 28, firstKey: 36, lastKey: 72 },
+  // Bottom line E4, notes C4–A5 (up to G3–C6), piano C3–C6.
+  treble: { bottomLine: 30, defaultRange: [28, 40], widestRange: [25, 42], firstKey: 48, lastKey: 84 },
+  // Bottom line G2, notes E2–C4 (up to C2–E4), piano C2–C5.
+  bass: { bottomLine: 18, defaultRange: [16, 28], widestRange: [14, 30], firstKey: 36, lastKey: 72 },
 };
 
 /** The piano key that plays a note, as a MIDI number (C4 = 60). */
@@ -39,6 +39,17 @@ export function keyOf({ step, accidental }: Note): number {
 export function noteName({ step, accidental }: Note): string {
   const sign = accidental === 1 ? '#' : accidental === -1 ? 'b' : '';
   return `${LETTERS[step % 7]}${sign}${Math.floor(step / 7)}`;
+}
+
+/** Reads a name written by `noteName` or `keyName`. */
+export function parseNote(name: string): Note {
+  const match = /^([A-G])([#b]?)(\d)$/.exec(name);
+  if (!match) throw new Error(`Not a note: ${name}`);
+  const [, letter, sign, octave] = match;
+  return {
+    step: Number(octave) * 7 + LETTERS.indexOf(letter!),
+    accidental: sign === '#' ? 1 : sign === 'b' ? -1 : 0,
+  };
 }
 
 export function keyName(key: number): string {
@@ -60,22 +71,4 @@ export function ledgerLines(position: number): number[] {
   for (let p = -2; p >= position; p -= 2) lines.push(p);
   for (let p = 10; p <= position; p += 2) lines.push(p);
   return lines;
-}
-
-/** Every note the drill can ask for in a clef. */
-export function notesFor(clef: Clef): Note[] {
-  const { lowestStep, highestStep } = CLEFS[clef];
-  const notes: Note[] = [];
-  for (let step = lowestStep; step <= highestStep; step++) {
-    for (const accidental of ACCIDENTALS) notes.push({ step, accidental });
-  }
-  return notes;
-}
-
-/** A random note that differs from the previous one. */
-export function randomNote(clef: Clef, previous?: Note, random = Math.random): Note {
-  const choices = notesFor(clef).filter(
-    (n) => n.step !== previous?.step || n.accidental !== previous.accidental,
-  );
-  return choices[Math.floor(random() * choices.length)]!;
 }

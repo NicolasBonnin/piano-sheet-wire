@@ -1,24 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CLEFS,
-  keyName,
-  keyOf,
-  ledgerLines,
-  noteName,
-  notesFor,
-  randomNote,
-  staffPosition,
-  type Accidental,
-  type Clef,
-  type Note,
-} from './music';
-
-const n = (name: string): Note => {
-  const [, letter, sign, octave] = /^([A-G])([#b]?)(\d)$/.exec(name)!;
-  const accidental: Accidental = sign === '#' ? 1 : sign === 'b' ? -1 : 0;
-  return { step: Number(octave) * 7 + 'CDEFGAB'.indexOf(letter!), accidental };
-};
-const CLEF_NAMES: Clef[] = ['treble', 'bass'];
+import { keyName, keyOf, ledgerLines, noteName, parseNote as n, staffPosition, type Clef } from './music';
 
 describe('keyOf', () => {
   it.each([
@@ -68,33 +49,7 @@ describe('staff layout', () => {
   });
 });
 
-describe.each(CLEF_NAMES)('%s notes', (clef) => {
-  it('all have a key on the piano', () => {
-    const { firstKey, lastKey } = CLEFS[clef];
-    for (const note of notesFor(clef)) {
-      expect(keyOf(note)).toBeGreaterThanOrEqual(firstKey);
-      expect(keyOf(note)).toBeLessThanOrEqual(lastKey);
-    }
-  });
-
-  it('never repeat, and can all come up', () => {
-    const all = notesFor(clef);
-    for (const previous of all) {
-      const seen = new Set<string>();
-      for (let i = 0; i < all.length - 1; i++) {
-        seen.add(noteName(randomNote(clef, previous, () => i / (all.length - 1))));
-      }
-      expect(seen.size).toBe(all.length - 1);
-      expect(seen).not.toContain(noteName(previous));
-    }
-  });
-});
-
-it('covers the agreed ranges', () => {
-  const ends = (clef: Clef) => {
-    const naturals = notesFor(clef).filter((note) => note.accidental === 0);
-    return [noteName(naturals[0]!), noteName(naturals.at(-1)!)];
-  };
-  expect(ends('treble')).toEqual(['C4', 'A5']);
-  expect(ends('bass')).toEqual(['E2', 'C4']);
+it('reads names back', () => {
+  for (const name of ['C4', 'F#5', 'Cb4']) expect(noteName(n(name))).toBe(name);
+  expect(() => n('H4')).toThrow();
 });
