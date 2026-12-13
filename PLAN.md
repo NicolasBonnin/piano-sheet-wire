@@ -48,6 +48,7 @@ How it behaves:
 - **Accuracy:** right answers out of all answers, so three strikes on one note count three times.
 - **No times while playing:** they're measured, but only shown in Progress, so practice doesn't feel like a race.
 - **Summary:** the last session is summed up in Progress.
+- **Export:** a button in Settings downloads every answer as a CSV file. Its `paused` column marks each note that took over 15 seconds, once, so counting them says how many times you stopped. The first note of a session never counts.
 - **Reset:** a button in Settings erases every answer, and with them all progress. Settings stay.
 
 ## Release
@@ -68,4 +69,4 @@ The repo is public. Every push to `master` runs the tests, builds the site and d
 
 ## Later
 
-The ideas in §9 of the requirements: CSV export, computer keyboard and MIDI input, grand staff, sync, note names on the keys, key signatures.
+The ideas in §9 of the requirements: computer keyboard and MIDI input, grand staff, sync, note names on the keys, key signatures.

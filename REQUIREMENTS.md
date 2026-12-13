@@ -19,7 +19,7 @@ A web-based note-reading drill, modeled on musictheory.net's ["Keyboard Reverse"
 | Hosting | Static site on GitHub Pages |
 | Backend | None |
 | Storage | Browser `localStorage` |
-| Devices | One device and browser per data set. Clearing site data erases stats. CSV export (later) works as a backup. |
+| Devices | One device and browser per data set. Clearing site data erases stats. CSV export keeps a copy, but it can't be loaded back. |
 
 ## 3. Core drill
 
@@ -116,7 +116,6 @@ Based on musictheory.net's Customize panel. Final scope depends on Q3.
 
 ## 9. Out of scope for v0 (future)
 
-- CSV export of the answer log
 - Computer-keyboard input (letter names or key mapping)
 - MIDI keyboard input
 - Grand staff (both clefs at once)

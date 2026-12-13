@@ -14,7 +14,17 @@ interface ResetProps {
   onReset: () => Promise<void>;
 }
 
-export function SettingsView({ settings, onChange, hasProgress, onReset }: Props & ResetProps) {
+interface ExportProps {
+  onExport: () => void;
+}
+
+export function SettingsView({
+  settings,
+  onChange,
+  hasProgress,
+  onReset,
+  onExport,
+}: Props & ResetProps & ExportProps) {
   const device = useDevice();
   const requireOctave = settings.requireOctave[device];
 
@@ -87,6 +97,15 @@ export function SettingsView({ settings, onChange, hasProgress, onReset }: Props
         ]}
         onChange={(next) => onChange({ next })}
       />
+      <div className="setting">
+        <div>
+          <span>Export answers</span>
+          <small>Every answer in both clefs, as a CSV file.</small>
+        </div>
+        <button type="button" className="plain" disabled={!hasProgress} onClick={onExport}>
+          Download
+        </button>
+      </div>
       <ResetSetting hasProgress={hasProgress} onReset={onReset} />
     </div>
   );

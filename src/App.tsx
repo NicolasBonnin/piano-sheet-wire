@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { downloadCsv } from './csv';
 import type { Reason } from './engine';
 import { Keyboard } from './Keyboard';
 import { CLEFS, keyOf, nearestOctave, type Clef } from './music';
@@ -122,6 +123,7 @@ export function App() {
           onChange={changeSettings}
           hasProgress={Boolean(log?.length)}
           onReset={reset}
+          onExport={() => downloadCsv(log ?? [])}
         />
       )}
       {view === 'progress' && <ProgressView settings={settings} log={log ?? []} model={model} />}
