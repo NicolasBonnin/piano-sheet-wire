@@ -2,7 +2,7 @@
 
 How to build what [REQUIREMENTS.md](REQUIREMENTS.md) describes.
 
-**Status:** Proposed. Nothing is built yet.
+**Status:** The drill (blocks 1–5) is built and approved. Next is the release, then metrics and adaptive practice.
 
 ## Stack
 
@@ -10,8 +10,8 @@ How to build what [REQUIREMENTS.md](REQUIREMENTS.md) describes.
 |---|---|
 | UI | React + TypeScript |
 | Build | Vite, static output |
-| Staff and keyboard | Hand-written SVG components |
-| Sound | Web Audio API with a few bundled piano samples |
+| Staff and keyboard | SVG components; clef, accidental and note shapes from the Bravura font (OFL) |
+| Sound | Web Audio API with 17 bundled samples from Salamander Grand Piano (CC BY 3.0, credit required) |
 | Answer log | IndexedDB, through `idb` |
 | Settings | `localStorage` |
 | Tests | Vitest |
@@ -19,29 +19,41 @@ How to build what [REQUIREMENTS.md](REQUIREMENTS.md) describes.
 
 The drill logic (picking notes, scoring, mastery, stats) is plain TypeScript with no React in it, so it can be tested and tuned on its own.
 
-**Differs from the requirements:** §2 puts all data in `localStorage`. The answer log moves to IndexedDB, because `localStorage` holds only about 5 MB and the whole log would be rewritten on every answer.
+**Differs from the requirements:** §2 puts all data in `localStorage`. The answer log will go in IndexedDB, because `localStorage` holds only about 5 MB and the whole log would be rewritten on every answer.
 
-## Stages
+## Now: a working drill
 
-1. **Setup.** Vite project, Vitest, and a workflow that tests and deploys. *Done when an empty page is live.*
-2. **Core drill.** Pitch logic, staff, keyboard, sound, score, clef choice (R1–R9). *Done when you can practice with random notes.*
-3. **Log and sessions.** Save every answer, show the session summary (R10–R15). *Done when answers survive a reload.*
-4. **Adaptive practice.** Weights, returning notes, mastery (R22–R27). *Done when missed and slow notes come back, with tests covering it.*
-5. **Settings.** Range, accidentals, positions, next-question timing (R30, §8). *Done when choices survive a reload.*
-6. **Progress.** Per-note stats, history, streak, heatmap, weakest notes (R16–R21, R28–R29). *Done when the progress view shows real data.*
+1. **Static screen.** Staff, clef, note and piano.
+2. **Any note.** Random notes with ledger lines, sharps and flats, plus tested pitch logic.
+3. **Playable.** Click a key to answer, red keys, running score.
+4. **Sound.** Each key plays its note when you answer with it.
+5. **Bass clef.** Switch clefs; the piano moves with it.
 
-## To decide first
+How it behaves:
 
-**Hosting (before stage 1).** GitHub Pages needs a paid plan for a private repo. Otherwise, make the repo public or use another static host.
+- **Wrong answer (Q1):** you keep clicking until you find the right key. Each wrong click is a strike.
+- **Right answer (Q5):** the next note appears at once. Sound plays with the answer, not when the note is shown.
+- **Answering:** the key counts on release. While holding, you can slide to another key, or off the piano to cancel.
+- **Range:** C4–A5 in treble and E2–C4 in bass, one ledger line each way. Naturals, sharps and flats are mixed.
+- **Nothing is saved.** The score resets on reload.
 
-**Open questions.** Suggested answers, not confirmed:
+## Next: release
 
-| Question | Suggestion | Needed by |
-|---|---|---|
-| Q1. After a wrong answer | (a) Keep clicking until it's right | Stage 2 |
-| Q2. Slow answer is a strike? | No, it only affects stats and weighting | Stage 2 |
-| Q5. Audio timing | Play on key press, next note right away | Stage 2 |
-| Q6. Response time | Time to the correct click; wrong clicks are logged with their own time | Stage 3 |
-| Q4. New notes | (b) Fixed range set by the user | Stage 4 |
-| Q7. Mastery threshold | 5, kept in one constant | Stage 4 |
-| Q3. Settings in v0 | The §8 table as it is | Stage 5 |
+Once the drill is approved, make the repo public and deploy to GitHub Pages with GitHub Actions.
+
+## Later
+
+1. **Log and sessions.** Save every answer, show the session summary (R10–R15).
+2. **Adaptive practice.** Weights, returning notes, mastery (R22–R27).
+3. **Settings.** Range, accidentals, positions, next-question timing (R30, §8).
+4. **Progress.** Per-note stats, history, streak, heatmap, weakest notes (R16–R21, R28–R29).
+
+Suggested answers to the questions still open, not confirmed:
+
+| Question | Suggestion |
+|---|---|
+| Q2. Slow answer is a strike? | No, it only affects stats and weighting |
+| Q3. Settings in v0 | The §8 table as it is |
+| Q4. New notes | (b) Fixed range set by the user |
+| Q6. Response time | Time to the correct click; wrong clicks are logged with their own time |
+| Q7. Mastery threshold | 5, kept in one constant |
