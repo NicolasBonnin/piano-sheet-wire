@@ -2,7 +2,7 @@
 
 How to build what [REQUIREMENTS.md](REQUIREMENTS.md) describes.
 
-**Status:** The drill (blocks 1–5) is built and approved. Next is the release, then metrics and adaptive practice.
+**Status:** The drill (blocks 1–5) is released at <https://nicolasbonnin.github.io/piano-sheet-wire/>. Metrics and adaptive practice come next.
 
 ## Stack
 
@@ -37,9 +37,9 @@ How it behaves:
 - **Range:** C4–A5 in treble and E2–C4 in bass, one ledger line each way. Naturals, sharps and flats are mixed.
 - **Nothing is saved.** The score resets on reload.
 
-## Next: release
+## Release
 
-Once the drill is approved, make the repo public and deploy to GitHub Pages with GitHub Actions.
+The repo is public. Every push to `master` runs the tests, builds the site and deploys it to GitHub Pages (`.github/workflows/deploy.yml`).
 
 ## Later
 
