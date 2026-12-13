@@ -1,6 +1,8 @@
 import { CLEFS, keyOf, noteName, staffPosition, type Accidental, type Clef, type Note } from './music';
 import type { NoteNames } from './names';
 
+export type Device = 'phone' | 'desktop';
+
 export interface Settings {
   clef: Clef;
   names: NoteNames;
@@ -11,7 +13,7 @@ export interface Settings {
   /** Bring notes in as you improve, or use the whole range from the start. */
   newNotes: 'gradual' | 'all';
   /** Off: one octave of piano, and any octave is right. */
-  requireOctave: boolean;
+  requireOctave: Record<Device, boolean>;
   next: 'immediate' | 'afterSound';
 }
 
@@ -22,8 +24,8 @@ export const DEFAULT_SETTINGS: Settings = {
   accidentals: false,
   positions: 'both',
   newNotes: 'gradual',
-  // Three octaves don't fit a phone held upright. Same width as in styles.css.
-  requireOctave: !globalThis.matchMedia?.('(max-width: 480px)').matches,
+  // Three octaves don't fit a phone held upright.
+  requireOctave: { phone: false, desktop: true },
   next: 'afterSound',
 };
 
@@ -55,6 +57,7 @@ export function parseSettings(json: string | null): Settings {
     // Unreadable settings are as good as none.
   }
   const range = (saved.range ?? {}) as Partial<Record<Clef, unknown>>;
+  const octave = (saved.requireOctave ?? {}) as Partial<Record<Device, unknown>>;
   const d = DEFAULT_SETTINGS;
   return {
     clef: oneOf(saved.clef, ['treble', 'bass'], d.clef),
@@ -63,7 +66,10 @@ export function parseSettings(json: string | null): Settings {
     accidentals: oneOf(saved.accidentals, [true, false], d.accidentals),
     positions: oneOf(saved.positions, ['both', 'lines', 'spaces'], d.positions),
     newNotes: oneOf(saved.newNotes, ['gradual', 'all'], d.newNotes),
-    requireOctave: oneOf(saved.requireOctave, [true, false], d.requireOctave),
+    requireOctave: {
+      phone: oneOf(octave.phone, [true, false], d.requireOctave.phone),
+      desktop: oneOf(octave.desktop, [true, false], d.requireOctave.desktop),
+    },
     next: oneOf(saved.next, ['immediate', 'afterSound'], d.next),
   };
 }

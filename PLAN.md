@@ -35,8 +35,8 @@ How it behaves:
 - **Right answer (Q5):** the next note appears after the sound, 1 second later. Settings can make it appear right away. Sound plays with the answer, not when the note is shown.
 - **Answering:** the key counts on release. While holding, you can slide to another key, or off the piano to cancel.
 - **Range:** C4–A5 in treble and E2–C4 in bass by default, one ledger line each way. Settings can widen it to G3–C6 and C2–E4.
-- **Octave (R4):** "Require octave" in settings. On: three octaves of piano, and only the exact key is right. Off: one octave, and the right note counts in any octave. It starts off on phones, where three octaves don't fit, and on everywhere else. With one octave, each key sounds and is saved as the one nearest the note shown, so a right answer is always heard at its written pitch. Both modes share one history.
-- **Phones:** held upright, the app fills the screen with the piano at the bottom.
+- **Octave (R4):** "Require octave" in settings. On: three octaves of piano, and only the exact key is right. Off: one octave, and the right note counts in any octave. It starts off on phones, where three octaves don't fit upright, and on everywhere else. Phones and bigger screens each keep their own choice, and the piano switches as soon as the view does. With one octave, each key sounds and is saved as the one nearest the note shown, so a right answer is always heard at its written pitch. Both modes share one history.
+- **Phones:** held upright, the app fills the screen with the piano at the bottom and a bigger staff right above it.
 - **Note names:** Do Re Mi by default, C D E in settings. The answer log always uses letters.
 
 ## Log and sessions (R10–R15)

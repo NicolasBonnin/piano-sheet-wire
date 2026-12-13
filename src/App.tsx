@@ -7,6 +7,7 @@ import { ProgressView } from './ProgressView';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { SettingsView } from './SettingsView';
 import { Staff } from './Staff';
+import { useDevice } from './useDevice';
 import { usePractice } from './usePractice';
 
 const CLEF_OPTIONS: { clef: Clef; label: string }[] = [
@@ -65,7 +66,7 @@ export function App() {
     setView(next);
   }
 
-  const { requireOctave } = settings;
+  const requireOctave = settings.requireOctave[useDevice()];
   const { firstKey, lastKey } = requireOctave ? CLEFS[settings.clef] : ONE_OCTAVE;
   /** Where a key is on the piano on screen. */
   const onPiano = (key: number) => (requireOctave ? key : firstKey + (key % 12));

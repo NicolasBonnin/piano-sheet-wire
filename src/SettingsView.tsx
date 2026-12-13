@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CLEFS, noteName, type Clef } from './music';
 import { displayName } from './names';
 import { notePool, type Settings } from './settings';
+import { useDevice } from './useDevice';
 
 interface Props {
   settings: Settings;
@@ -14,6 +15,9 @@ interface ResetProps {
 }
 
 export function SettingsView({ settings, onChange, hasProgress, onReset }: Props & ResetProps) {
+  const device = useDevice();
+  const requireOctave = settings.requireOctave[device];
+
   return (
     <div className="page settings">
       <Choice
@@ -63,16 +67,16 @@ export function SettingsView({ settings, onChange, hasProgress, onReset }: Props
       <Choice
         label="Require octave"
         hint={
-          settings.requireOctave
+          requireOctave
             ? 'Three octaves of piano. Only the exact key is right.'
             : 'One octave of piano. The right note counts in any octave.'
         }
-        value={settings.requireOctave}
+        value={requireOctave}
         options={[
           [true, 'On'],
           [false, 'Off'],
         ]}
-        onChange={(requireOctave) => onChange({ requireOctave })}
+        onChange={(on) => onChange({ requireOctave: { ...settings.requireOctave, [device]: on } })}
       />
       <Choice
         label="Next note"

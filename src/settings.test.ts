@@ -31,10 +31,16 @@ describe('parseSettings', () => {
       accidentals: true,
       positions: 'lines',
       newNotes: 'all',
-      requireOctave: false,
+      requireOctave: { phone: true, desktop: false },
       next: 'immediate',
     };
     expect(parseSettings(JSON.stringify(settings))).toEqual(settings);
+  });
+
+  it('replaces an octave setting from before phones had their own', () => {
+    for (const requireOctave of [true, false]) {
+      expect(parseSettings(JSON.stringify({ requireOctave }))).toEqual(DEFAULT_SETTINGS);
+    }
   });
 });
 

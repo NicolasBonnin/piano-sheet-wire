@@ -109,7 +109,7 @@ Based on musictheory.net's Customize panel. Final scope depends on Q3.
 | Note filter (drill specific notes) | ⏸ Later | Mostly replaced by adaptive weighting |
 | Key signatures | ⏸ Later | |
 | Challenge mode | ⏸ Later | Mostly replaced by adaptive weighting |
-| Require octave | ✅ Yes | Off by default on phones: one octave of piano, so the keys are big enough |
+| Require octave | ✅ Yes | Off by default on phones: one octave of piano, so the keys are big enough. Phones and bigger screens each keep their own choice |
 | Note values | ➖ Not a setting | Always whole notes |
 
 - **R30.** Settings are saved in `localStorage`.

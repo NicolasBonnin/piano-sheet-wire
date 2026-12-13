@@ -578,6 +578,8 @@ footer a {
     flex: 1;
     grid-template-rows: auto 1fr;
     align-items: center;
+    /* The staff lines run past the edge. */
+    overflow-x: clip;
   }
 
   .stage .hint {
@@ -586,6 +588,13 @@ footer a {
 
   .staff {
     width: 100%;
+  }
+
+  /* Up to a third bigger, right above the piano. Less on short phones, so it all fits. */
+  .stage .staff {
+    align-self: end;
+    width: clamp(100%, 64dvh, 135%);
+    margin: 0 0 12px;
   }
 
   .keyboard.one-octave {
