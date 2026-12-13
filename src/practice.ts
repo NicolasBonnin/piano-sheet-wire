@@ -13,11 +13,14 @@ import {
 import type { Answer } from './session';
 import { notePool, type Settings } from './settings';
 
+/** Past this, an answer still counts but its time doesn't: you were probably away. */
+export const MAX_ANSWER_MS = 10 * 1000;
+
 /** A session in progress. */
 export interface Practice {
   id: number;
-  /** The first note only starts the session: it isn't timed, scored or saved. */
-  warmUp: boolean;
+  /** False for the first note: there's no telling when you started looking at it. */
+  timed: boolean;
   settings: Settings;
   model: Model;
   planner: Planner;
@@ -45,7 +48,7 @@ export function startPractice(
   const current = pickFor(settings, model, planner, settings.clef, now, random);
   return {
     id: now,
-    warmUp: true,
+    timed: false,
     settings,
     model,
     planner: shown(planner, current),
@@ -63,22 +66,19 @@ function pickFor(settings: Settings, model: Model, planner: Planner, clef: Clef,
   return pick(model, planner, clef, notePool(settings, clef), settings.newNotes, now, random);
 }
 
-/** Answers the current note with a piano key. Unless it's the warm-up, the answer ends up last in `answers`. */
-export function pressKey(practice: Practice, key: number, responseMs: number, now: number): Practice {
+/** Answers the current note with a piano key. The answer ends up last in `answers`. */
+export function pressKey(practice: Practice, key: number, elapsedMs: number, now: number): Practice {
   const { clef, note } = practice.current;
   const correct = key === keyOf(note);
   const wrongKeys =
     correct || practice.wrongKeys.includes(key) ? practice.wrongKeys : [...practice.wrongKeys, key];
-  // The session starts here, not when the note was shown.
-  if (practice.warmUp) return { ...practice, id: now, solved: correct, wrongKeys };
-
   const answer: Answer = {
     timestamp: now,
     clef,
     noteShown: noteName(note),
     keyPressed: keyName(key),
     correct,
-    responseMs,
+    responseMs: practice.timed && elapsedMs <= MAX_ANSWER_MS ? elapsedMs : undefined,
     sessionId: practice.id,
   };
   const next = {
@@ -109,12 +109,6 @@ export function closeCard(practice: Practice): Practice {
   };
 }
 
-/** Ends the session and starts the next one on the same note, as its warm-up. */
-export function restart(practice: Practice, now: number): Practice {
-  const fresh = { id: now, warmUp: true, answers: [], wrongKeys: [], correct: 0, strikes: 0 };
-  return { ...closeCard(practice), ...fresh };
-}
-
 /** Shows the next note. */
 export function nextNote(practice: Practice, now: number, random: Random = Math.random): Practice {
   const { settings, model, planner } = practice;
@@ -123,7 +117,7 @@ export function nextNote(practice: Practice, now: number, random: Random = Math.
     ...practice,
     current,
     planner: shown(planner, current),
-    warmUp: practice.warmUp && !practice.solved,
+    timed: practice.timed || practice.solved,
     solved: false,
     wrongKeys: [],
   };

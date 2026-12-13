@@ -89,6 +89,13 @@ it('sums up each day', () => {
   ]);
 });
 
+it('counts notes without a time in the day, but not in its median', () => {
+  const log = [right('C4'), right('G4', at(1), { responseMs: undefined })];
+  expect(dailyStats(log, 'treble', pool)).toEqual([
+    { day: at(1, 0), notes: 2, points: 20, firstTry: 1, medianMs: 900 },
+  ]);
+});
+
 describe('streak', () => {
   const day = (d: number, notes = 20) => times(notes, (i) => right(i % 2 ? 'C4' : 'G4', at(d)));
   it('counts days in a row, with today still open', () => {

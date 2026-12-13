@@ -24,7 +24,7 @@ export const RULES = {
   /** …down to 4 at three times the target or more. */
   slowPointsMin: 4,
 
-  /** Below this a note is still being learned, unless it's only had fast answers. */
+  /** Below this a note is still being learned, unless every timed answer was fast. */
   learnedPoints: 60,
   /** New notes wait while this many are still being learned. */
   maxLearning: 5,
@@ -53,13 +53,16 @@ export interface Card {
   clef: Clef;
   note: string;
   wrongKeys: string[];
-  /** Time to the right key. Undefined if it was never found. */
+  /** The right key was found. */
+  solved: boolean;
+  /** Time to the right key. Undefined if it was never found, or its time doesn't count. */
   solvedMs: number | undefined;
   timestamp: number;
   sessionId: number;
 }
 
-export type Outcome = 'fast' | 'slow' | 'missed';
+/** `untimed` is right on the first click, without a time to judge it by. */
+export type Outcome = 'fast' | 'slow' | 'missed' | 'untimed';
 
 export interface NoteState {
   cards: number;
@@ -97,6 +100,7 @@ export function toCards(answers: Answer[]): Card[] {
         clef: a.clef,
         note: a.noteShown,
         wrongKeys: [],
+        solved: false,
         solvedMs: undefined,
         timestamp: a.timestamp,
         sessionId: a.sessionId,
@@ -105,6 +109,7 @@ export function toCards(answers: Answer[]): Card[] {
     }
     open.timestamp = a.timestamp;
     if (a.correct) {
+      open.solved = true;
       open.solvedMs = a.responseMs;
       open = undefined;
     } else {
@@ -115,13 +120,15 @@ export function toCards(answers: Answer[]): Card[] {
 }
 
 export function outcomeOf(card: Card, targetMs: number): Outcome {
-  if (card.solvedMs === undefined || card.wrongKeys.length > 0) return 'missed';
+  if (!card.solved || card.wrongKeys.length > 0) return 'missed';
+  if (card.solvedMs === undefined) return 'untimed';
   return card.solvedMs <= targetMs ? 'fast' : 'slow';
 }
 
-/** Points for one answer: 20 if fast, 16 down to 4 if slow, 0 if missed. */
-export function scoreOf(card: Card, targetMs: number): number {
+/** Points for one answer: 20 if fast, 16 down to 4 if slow, 0 if missed. None if untimed. */
+export function scoreOf(card: Card, targetMs: number): number | undefined {
   const outcome = outcomeOf(card, targetMs);
+  if (outcome === 'untimed') return undefined;
   if (outcome === 'missed') return 0;
   if (outcome === 'fast') return RULES.fastPoints;
   const { slowPointsMax: max, slowPointsMin: min } = RULES;
@@ -135,7 +142,8 @@ export function pointsOf(state: NoteState | undefined): number {
 
 export const isMastered = (state: NoteState | undefined) => pointsOf(state) === 100;
 
-const isLearning = (state: NoteState) => !state.onlyFast && pointsOf(state) < RULES.learnedPoints;
+const isLearning = (state: NoteState) =>
+  pointsOf(state) < RULES.learnedPoints && !(state.onlyFast && state.scores.length);
 
 /** Takes one card into account. */
 export function record(model: Model, card: Card): Model {
@@ -143,20 +151,25 @@ export function record(model: Model, card: Card): Model {
   const targetMs = model.targetMs[card.clef];
   const outcome = outcomeOf(card, targetMs);
   const before = model.notes.get(id);
-  const keep = RULES.scoredAnswers * 2;
+  const score = scoreOf(card, targetMs);
+  const latest = (values: number[] = [], value: number | undefined) =>
+    value === undefined ? values : [...values, value].slice(-RULES.scoredAnswers * 2);
 
   const state: NoteState = {
     cards: (before?.cards ?? 0) + 1,
     firstTry: (before?.firstTry ?? 0) + (outcome === 'missed' ? 0 : 1),
-    scores: [...(before?.scores ?? []), scoreOf(card, targetMs)].slice(-keep),
-    times: outcome === 'missed' ? (before?.times ?? []) : [...(before?.times ?? []), card.solvedMs!].slice(-keep),
-    onlyFast: (before?.onlyFast ?? true) && outcome === 'fast',
+    scores: latest(before?.scores, score),
+    times: latest(before?.times, outcome === 'missed' ? undefined : card.solvedMs),
+    onlyFast: (before?.onlyFast ?? true) && (outcome === 'fast' || outcome === 'untimed'),
     lastSeen: card.timestamp,
     review: undefined,
   };
-  if (isMastered(state)) state.review = nextReview(before?.review, card.timestamp);
+  // An untimed answer doesn't pass a test, so the note stays due.
+  if (isMastered(state)) {
+    state.review = outcome === 'untimed' ? before?.review : nextReview(before?.review, card.timestamp);
+  }
 
-  const factor = { fast: RULES.fastTightens, slow: RULES.slowLoosens, missed: 1 }[outcome];
+  const factor = { fast: RULES.fastTightens, slow: RULES.slowLoosens, missed: 1, untimed: 1 }[outcome];
   const newTarget = Math.min(Math.max(targetMs * factor, RULES.goalMs), RULES.maxTargetMs);
   return {
     notes: new Map(model.notes).set(id, state),
@@ -213,7 +226,7 @@ export function plan(planner: Planner, model: Model, card: Card, pool: Note[]): 
   const [gap, ...gaps] =
     outcome === 'missed'
       ? RULES.comebackAfterMiss
-      : outcome === 'slow'
+      : outcome === 'slow' || outcome === 'untimed'
         ? RULES.comebackAfterSlow
         : (comebacks.get(id)?.gaps ?? []);
   comebacks.delete(id);

@@ -124,13 +124,14 @@ export function dailyStats(answers: Answer[], clef: Clef, pool: Note[]): DayStat
   let model = EMPTY_MODEL;
   return [...days].map(([day, cards]) => {
     model = cards.reduce(record, model);
-    const firstTry = cards.filter((c) => c.solvedMs !== undefined && !c.wrongKeys.length);
+    const firstTry = cards.filter((c) => c.solved && !c.wrongKeys.length);
+    const times = firstTry.map((c) => c.solvedMs).filter((ms) => ms !== undefined);
     return {
       day,
       notes: cards.length,
       points: totalPoints(model, clef, pool),
       firstTry: firstTry.length / cards.length,
-      medianMs: firstTry.length ? median(firstTry.map((c) => c.solvedMs!)) : undefined,
+      medianMs: times.length ? median(times) : undefined,
     };
   });
 }

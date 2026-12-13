@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { summarize, type Answer } from './session';
 
-const answer = (noteShown: string, responseMs: number, correct = true, clef: Answer['clef'] = 'treble'): Answer => ({
+const answer = (noteShown: string, responseMs: number | undefined, correct = true, clef: Answer['clef'] = 'treble'): Answer => ({
   timestamp: 0,
   clef,
   noteShown,
@@ -20,6 +20,12 @@ describe('summarize', () => {
   it('times only the right answers', () => {
     const s = summarize([answer('C4', 100, false), answer('C4', 1000), answer('D4', 2000), answer('E4', 6000)]);
     expect(s).toMatchObject({ averageMs: 3000, medianMs: 2000 });
+  });
+
+  it('counts answers without a time, but keeps them out of the times', () => {
+    const s = summarize([answer('C4', undefined), answer('D4', undefined, false), answer('D4', 2000)]);
+    expect(s).toMatchObject({ correct: 2, strikes: 1, averageMs: 2000, medianMs: 2000 });
+    expect(s.slowest.map((n) => n.note)).toEqual(['D4']);
   });
 
   it('takes the middle of an even number of times', () => {

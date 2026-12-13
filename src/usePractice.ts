@@ -2,12 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { clearAnswers, loadAnswers, saveAnswer } from './answerLog';
 import { visibleNow } from './clock';
 import { replay } from './engine';
-import { changeClef, nextNote, pressKey, restart, startPractice, type Practice } from './practice';
+import { changeClef, nextNote, pressKey, startPractice, type Practice } from './practice';
 import type { Answer } from './session';
 import { notePool, type Settings } from './settings';
 
-/** A session ends by itself after this long without an answer, and the note on screen won't count. */
-const IDLE_MS = 10 * 1000;
 /** How long the sound gets before the next note, when asked to wait for it. */
 const AFTER_SOUND_MS = 1000;
 
@@ -45,9 +43,9 @@ export function usePractice(settings: Settings, playing: boolean) {
     setPractice(startPractice(settings, model, Date.now()));
   }, [playing, log, practice, canPlay, settings, model]);
 
-  function end(next?: Practice) {
+  function end() {
     if (practice?.answers.length) setLog([...(log ?? []), ...practice.answers]);
-    setPractice(next);
+    setPractice(undefined);
   }
 
   async function reset() {
@@ -57,14 +55,12 @@ export function usePractice(settings: Settings, playing: boolean) {
 
   function press(key: number) {
     if (!practice || practice.solved) return;
-    const responseMs = Math.round(visibleNow() - noteShownAt.current);
-    const next = pressKey(practice, key, responseMs, Date.now());
-    if (!practice.warmUp) {
-      saveAnswer(next.answers.at(-1)!).catch((error: unknown) => {
-        console.error('Could not save the answer', error);
-        setSaveFailed(true);
-      });
-    }
+    const elapsedMs = Math.round(visibleNow() - noteShownAt.current);
+    const next = pressKey(practice, key, elapsedMs, Date.now());
+    saveAnswer(next.answers.at(-1)!).catch((error: unknown) => {
+      console.error('Could not save the answer', error);
+      setSaveFailed(true);
+    });
     if (next.solved && settings.next === 'immediate') show(nextNote(next, Date.now()));
     else setPractice(next);
   }
@@ -80,13 +76,6 @@ export function usePractice(settings: Settings, playing: boolean) {
   useEffect(() => {
     if (!practice?.solved) return;
     const timer = setTimeout(() => show(nextNote(practice, Date.now())), AFTER_SOUND_MS);
-    return () => clearTimeout(timer);
-  }, [practice]);
-
-  // Every answer and every new note restarts this timer.
-  useEffect(() => {
-    if (!practice || practice.warmUp) return;
-    const timer = setTimeout(() => end(restart(practice, Date.now())), IDLE_MS);
     return () => clearTimeout(timer);
   }, [practice]);
 

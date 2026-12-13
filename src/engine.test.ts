@@ -25,10 +25,13 @@ const card = (note: string, solvedMs: number | undefined = 500, wrongKeys: strin
   clef: 'treble',
   note,
   wrongKeys,
+  solved: true,
   solvedMs,
   timestamp,
   sessionId: 1,
 });
+/** Right, but with no time to judge it by. */
+const untimed = (note: string, timestamp = 0): Card => ({ ...card(note, 0, [], timestamp), solvedMs: undefined });
 const learn = (cards: Card[], model: Model = EMPTY_MODEL) => cards.reduce(record, model);
 const repeat = (n: number, c: Card) => Array.from({ length: n }, () => c);
 const stateOf = (model: Model, note: string) => model.notes.get(`treble ${note}`);
@@ -65,7 +68,12 @@ describe('toCards', () => {
       answer('E4', 'F4', false, { sessionId: 2 }),
       answer('E4', 'E4', true, { sessionId: 2, clef: 'bass' }),
     ]);
-    expect(cards.map((c) => c.solvedMs)).toEqual([undefined, 700, undefined, 700]);
+    expect(cards.map((c) => [c.solved, c.solvedMs])).toEqual([
+      [false, undefined],
+      [true, 700],
+      [false, undefined],
+      [true, 700],
+    ]);
   });
 });
 
@@ -92,6 +100,31 @@ describe('points', () => {
     expect(pointsOf(stateOf(missed, 'C4'))).toBe(80);
     expect(isMastered(stateOf(learn(repeat(4, card('C4')), missed), 'C4'))).toBe(false);
     expect(isMastered(stateOf(learn(repeat(5, card('C4')), missed), 'C4'))).toBe(true);
+  });
+});
+
+describe('answers without a time', () => {
+  it('count as right, and change neither points, times nor the target', () => {
+    const before = learn(repeat(3, card('C4')));
+    const after = learn([untimed('C4')], before);
+    expect(outcomeOf(untimed('C4'), 2000)).toBe('untimed');
+    expect(stateOf(after, 'C4')).toEqual({ ...stateOf(before, 'C4'), cards: 4, firstTry: 4 });
+    expect(after.targetMs).toEqual(before.targetMs);
+  });
+
+  it('still count as missed after a wrong click', () => {
+    const model = learn([...repeat(3, card('C4')), { ...untimed('C4'), wrongKeys: ['D4'] }]);
+    expect(stateOf(model, 'C4')).toMatchObject({ cards: 4, firstTry: 3, scores: [20, 20, 20, 0] });
+  });
+
+  it('leave a memory test due', () => {
+    const model = learn([...repeat(5, card('C4')), untimed('C4', 2 * DAY)]);
+    expect(stateOf(model, 'C4')!.review).toEqual({ at: DAY, passed: 0 });
+  });
+
+  it('bring the note back later', () => {
+    const planner = plan(NEW_PLANNER, EMPTY_MODEL, untimed('C4'), []);
+    expect(planner.comebacks.get('treble C4')).toEqual({ due: 7, gaps: [20], reason: 'comeback' });
   });
 });
 
@@ -188,6 +221,9 @@ describe('pick', () => {
     const five = learn(shaky('C4', 'G4', 'C5', 'F5', 'E4'), solid);
     expect(next(four, later, 0, undefined, wide)).toEqual(['E5', 'new']);
     expect(next(five, later, 0, undefined, wide)[1]).not.toBe('new');
+    // Notes that were never timed are still being learned.
+    const never = learn(['C4', 'G4', 'C5', 'F5', 'E4'].map((n) => untimed(n)), solid);
+    expect(next(never, later, 0, undefined, wide)[1]).not.toBe('new');
   });
 
   it('jumps at least three steps from the last note', () => {

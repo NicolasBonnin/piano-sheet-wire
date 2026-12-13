@@ -1,40 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_MODEL, replay } from './engine';
 import { keyOf } from './music';
-import { changeClef, closeCard, nextNote, pressKey, restart, startPractice, type Practice } from './practice';
+import { changeClef, closeCard, nextNote, pressKey, startPractice, type Practice } from './practice';
 import { DEFAULT_SETTINGS } from './settings';
 
 // The first note is always C4, key 60.
-const warmUp = () => startPractice(DEFAULT_SETTINGS, EMPTY_MODEL, 1000);
-/** Past the warm-up, but still on C4. */
-const start = (): Practice => ({ ...warmUp(), warmUp: false });
+const begin = () => startPractice(DEFAULT_SETTINGS, EMPTY_MODEL, 1000);
+/** Still on the first note, but timed. */
+const start = (): Practice => ({ ...begin(), timed: true });
 const press = (practice: Practice, key: number, ms = 800) => pressKey(practice, key, ms, 2000);
 
-describe('warm-up', () => {
-  it('starts the session with the first note, without counting it', () => {
-    let p = press(press(warmUp(), 62), 62);
-    expect(p).toMatchObject({ warmUp: true, solved: false, wrongKeys: [62] });
-    p = press(p, 60);
-    expect(p).toMatchObject({ id: 2000, solved: true, correct: 0, strikes: 0, answers: [], model: EMPTY_MODEL });
+describe('timing', () => {
+  const times = (p: Practice) => p.answers.map((a) => a.responseMs);
+
+  it('counts the first note, but not its time', () => {
+    let p = press(press(begin(), 62), 60);
+    expect(p).toMatchObject({ correct: 1, strikes: 1, solved: true });
     p = nextNote(p, 2000);
-    expect(p).toMatchObject({ warmUp: false, solved: false, wrongKeys: [] });
-    expect(press(p, keyOf(p.current.note))).toMatchObject({ correct: 1, answers: [{ sessionId: 2000 }] });
+    p = press(p, keyOf(p.current.note));
+    expect(times(p)).toEqual([undefined, undefined, 800]);
   });
 
-  it('goes on after changing clef, until a note is solved', () => {
-    const p = changeClef(press(warmUp(), 62), 'bass', 2000);
-    expect(p).toMatchObject({ warmUp: true, wrongKeys: [], current: { clef: 'bass' } });
+  it('stays off after changing clef, until a note is solved', () => {
+    expect(changeClef(press(begin(), 62), 'bass', 2000).timed).toBe(false);
+    expect(changeClef(press(begin(), 60), 'bass', 2000).timed).toBe(true);
   });
-});
 
-it('restarts on the same note, which no longer counts', () => {
-  const missed = press(nextNote(press(start(), 60), 2000), 60);
-  const p = restart(missed, 5000);
-  expect(p).toMatchObject({ id: 5000, warmUp: true, solved: false, answers: [], correct: 0, strikes: 0, wrongKeys: [] });
-  expect(p.current).toEqual(missed.current);
-  expect(p.model).toEqual(replay(missed.answers));
-  expect(p.planner.comebacks.size).toBeGreaterThan(0);
-  expect(press(p, keyOf(p.current.note))).toMatchObject({ solved: true, correct: 0, answers: [] });
+  it('drops times over 10 seconds, and goes on with the session', () => {
+    const p = press(press(press(start(), 62, 9000), 64, 10_001), 60, 12_000);
+    expect(times(p)).toEqual([9000, undefined, undefined]);
+    expect(p).toMatchObject({ correct: 1, strikes: 2, solved: true });
+    expect(nextNote(p, 2000)).toMatchObject({ id: 1000, correct: 1, strikes: 2, timed: true });
+  });
 });
 
 describe('answering', () => {
