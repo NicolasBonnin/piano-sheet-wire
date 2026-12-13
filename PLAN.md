@@ -44,7 +44,7 @@ How it behaves:
 - **Start and end (R11):** there's no Start button: a note is always waiting. A session ends by opening Progress or Settings, or closing the page.
 - **What's saved:** every answer, right or wrong, the moment it's given.
 - **Response time (Q6):** from the note appearing to the key being released. Averages count right answers only; wrong clicks are saved with their own time. Time in another tab doesn't count.
-- **Answers without a time:** the first note of a session, and any answer after more than 10 seconds. They count as right or wrong like the rest, but stay out of every average and the target.
+- **Answers without a time:** the first note of a session, and any answer after more than 15 seconds. They count as right or wrong like the rest, but stay out of every average and the target.
 - **Accuracy:** right answers out of all answers, so three strikes on one note count three times.
 - **No times while playing:** they're measured, but only shown in Progress, so practice doesn't feel like a race.
 - **Summary:** the last session is summed up in Progress.
@@ -60,7 +60,7 @@ The repo is public. Every push to `master` runs the tests, builds the site and d
 
 | Question | Answer |
 |---|---|
-| Q2. Slow answer is a strike? | No. It earns fewer points and comes back sooner |
+| Q2. Slow answer is a strike? | No. It earns fewer points, so it shows up more often |
 | Q3. Settings in v0 | The §8 table, plus note names and how new notes join |
 | Q4. New notes | They unlock as you improve. "All at once" is a setting |
 | Q7. Mastery threshold | 5 fast answers in a row |

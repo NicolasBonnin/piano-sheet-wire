@@ -11,7 +11,7 @@ Nothing is stored except your answers, and Settings has a button to erase them. 
 | **Fast:** right on the first click, within your target time | 20 |
 | **Slow:** right on the first click, over the target | 16, down to 4 at three times the target |
 | **Missed:** any wrong click first | 0 |
-| **Untimed:** right on the first click, but it took over 10 seconds or was the first note of a session | None: the points stay as they were |
+| **Untimed:** right on the first click, but it took over 15 seconds or was the first note of a session | None: the points stay as they were |
 
 With "Require octave" off, the right note in any octave is right. Those answers earn the same points and share the same history.
 
@@ -47,12 +47,12 @@ With sharps and flats on, a random draw first decides whether a natural, a sharp
 | # | Label on screen | When |
 |---|---|---|
 | 1 | Memory test | A mastered note is due for a test. At most every 5th note |
-| 2 | Back again | You missed it, were slow or weren't timed, and its turn has come |
+| 2 | (none) | You missed it, and its turn has come |
 | 2 | Mix-up check | You pressed this note's key by mistake for another one |
 | 3 | (none) | A new note, if you've met fewer than 8. After that, when fewer than 5 are still being learned and 3 notes have passed since the last new one. With none being learned, there's no wait |
 | 4 | (none) | Otherwise, any note you've met. One with 0 points is 11 times as likely as a mastered one |
 
-**Coming back.** A missed note returns after about 3 notes, then 8, then 20. A slow or untimed one returns after 6, then 20. With sharps and flats on, it also waits for its kind's turn. Another miss starts it over.
+**Coming back.** A missed note returns after about 3 notes, then 8, then 20. Slow and untimed answers don't schedule a return, but a slow one lowers the note's points, which makes it more likely to be picked. With sharps and flats on, a missed note also waits for its kind's turn. Another miss starts it over.
 
 **Mix-ups.** If you press La for Sol, Sol comes back and La is shown 5 notes later, so you see them apart.
 
@@ -68,7 +68,7 @@ A note whose timed answers were all fast doesn't count as "being learned". So if
 
 ## 5. What you can see
 
-- **While you play:** your score and why a note was picked. Times are measured but not shown.
+- **While you play:** your score, and whether the note is a memory test or a mix-up check. Times are measured but not shown.
 - **Progress, last session:** points gained, notes met and mastered, score, times and slowest notes.
 - **Progress, overall:** points and mastery for the clef, the strength of every note on the staff, your weakest notes, what kind of mistakes you make, and daily charts.
 - **Trend of a note:** its last 5 answers against the 5 before.
@@ -77,6 +77,8 @@ A note whose timed answers were all fast doesn't count as "being learned". So if
 Points are the number to watch. Accuracy can stay flat while you improve, because the trainer keeps showing you what you find hard.
 
 ## How it was checked
+
+All of these checks were run when slow and untimed notes also came back on a schedule.
 
 The turns for naturals, sharps and flats were checked with simulated sessions of 150 notes. For a player who misses 40% of flats, flats went from 60–68% of the notes to 31–36% (counted from the 60th note on). A player who reads everything in about 0.9 seconds met all 39 notes of a clef by note 65 on average, instead of 102.
 

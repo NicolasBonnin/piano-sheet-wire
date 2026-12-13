@@ -84,7 +84,7 @@ Every answer attempt records:
   - The weight goes **up** on a miss.
   - The weight goes **up** when the answer is correct but slower than the target time.
   - The weight goes **down** gradually after fast, correct answers.
-- **R24.** A missed or slow note **comes back within the next few cards**, then again at longer intervals.
+- **R24.** A missed note **comes back within the next few cards**, then again at longer intervals.
 - **R25.** A note counts as **mastered** after **N consecutive correct answers under the target time**. N is a placeholder; 5 is suggested.
 - **R26.** Mastered notes still appear **now and then**, so they're kept fresh.
 - **R27.** The same note is never shown twice in a row.

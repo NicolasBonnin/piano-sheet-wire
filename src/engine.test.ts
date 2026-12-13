@@ -122,9 +122,9 @@ describe('answers without a time', () => {
     expect(stateOf(model, 'C4')!.review).toEqual({ at: DAY, passed: 0 });
   });
 
-  it('bring the note back later', () => {
+  it('do not bring the note back', () => {
     const planner = plan(NEW_PLANNER, EMPTY_MODEL, untimed('C4'), []);
-    expect(planner.comebacks.get('treble C4')).toEqual({ due: 7, gaps: [20], reason: 'comeback' });
+    expect(planner.comebacks.size).toBe(0);
   });
 });
 
@@ -192,9 +192,12 @@ describe('pick', () => {
     expect(due()).toBeUndefined();
   });
 
-  it('brings a slow note back too, less urgently', () => {
-    const planner = plan(NEW_PLANNER, EMPTY_MODEL, card('C4', 9000), pool);
-    expect(planner.comebacks.get('treble C4')).toEqual({ due: 7, gaps: [20], reason: 'comeback' });
+  it('does not bring a slow note back, but keeps the returns left from a miss', () => {
+    const slow = card('C4', 9000);
+    expect(plan(NEW_PLANNER, EMPTY_MODEL, slow, pool).comebacks.size).toBe(0);
+    const missed = plan(NEW_PLANNER, EMPTY_MODEL, card('C4', 900, ['D4']), pool);
+    const after = plan({ ...missed, count: 4 }, EMPTY_MODEL, slow, pool);
+    expect(after.comebacks.get('treble C4')).toEqual({ due: 13, gaps: [20], reason: 'comeback' });
   });
 
   it('shows the note you mixed it up with, if you know it', () => {

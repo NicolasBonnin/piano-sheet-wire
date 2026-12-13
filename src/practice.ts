@@ -14,7 +14,7 @@ import type { Answer } from './session';
 import { notePool, type Settings } from './settings';
 
 /** Past this, an answer still counts but its time doesn't: you were probably away. */
-export const MAX_ANSWER_MS = 10 * 1000;
+export const MAX_ANSWER_MS = 15 * 1000;
 
 /** A session in progress. */
 export interface Practice {

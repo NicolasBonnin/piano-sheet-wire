@@ -26,9 +26,9 @@ describe('timing', () => {
     expect(changeClef(press(begin(), 60), 'bass', 2000).timed).toBe(true);
   });
 
-  it('drops times over 10 seconds, and goes on with the session', () => {
-    const p = press(press(press(start(), 62, 9000), 64, 10_001), 60, 12_000);
-    expect(times(p)).toEqual([9000, undefined, undefined]);
+  it('drops times over 15 seconds, and goes on with the session', () => {
+    const p = press(press(press(start(), 62, 15_000), 64, 15_001), 60, 17_000);
+    expect(times(p)).toEqual([15_000, undefined, undefined]);
     expect(p).toMatchObject({ correct: 1, strikes: 2, solved: true });
     expect(nextNote(p, 2000)).toMatchObject({ id: 1000, correct: 1, strikes: 2, timed: true });
   });

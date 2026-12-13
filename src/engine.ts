@@ -36,9 +36,8 @@ export const RULES = {
   fullTurn: 4,
   newNoteGap: 3,
 
-  /** How many notes later a missed or slow note comes back, each time it's fast. */
+  /** How many notes later a missed note comes back, each time it's right. */
   comebackAfterMiss: [3, 8, 20],
-  comebackAfterSlow: [6, 20],
   /** When the note you mixed it up with is shown for contrast. */
   mixUpGap: 5,
 
@@ -228,9 +227,7 @@ export function plan(planner: Planner, model: Model, card: Card, pool: Note[]): 
   const [gap, ...gaps] =
     outcome === 'missed'
       ? RULES.comebackAfterMiss
-      : outcome === 'slow' || outcome === 'untimed'
-        ? RULES.comebackAfterSlow
-        : (comebacks.get(id)?.gaps ?? []);
+      : (comebacks.get(id)?.gaps ?? []);
   comebacks.delete(id);
   if (gap !== undefined) comebacks.set(id, { due: count + gap, gaps, reason: 'comeback' });
 
@@ -291,7 +288,7 @@ export function pick(
     if (due) return chosen(due.note, 'review');
   }
 
-  // 2. A missed, slow or mixed-up note whose turn has come.
+  // 2. A missed or mixed-up note whose turn has come.
   const [comeback] = ready
     .map((n) => ({ ...n, plan: planner.comebacks.get(n.id) }))
     .filter((n) => n.plan && n.plan.due <= planner.count)

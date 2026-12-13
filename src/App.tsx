@@ -16,7 +16,7 @@ const CLEF_OPTIONS: { clef: Clef; label: string }[] = [
 
 const REASONS: Record<Reason, string | undefined> = {
   new: undefined,
-  comeback: 'Back again',
+  comeback: undefined,
   mixUp: 'Mix-up check',
   review: 'Memory test',
   practice: undefined,
