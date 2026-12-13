@@ -42,15 +42,17 @@ The first rule that applies picks the note. The same note never shows twice in a
 
 The next note is also at least 3 staff steps away, so you have to read it instead of counting up from the last one. After Do4 comes Fa4 or higher, never Re4 or Mi4. A note that's due but too close waits its turn. Closer notes only appear when there aren't enough far ones to choose from, mostly in a narrow range.
 
+With sharps and flats on, a random draw first decides whether a natural, a sharp or a flat comes next. The rules below then pick a note of that kind. Each kind gets about a third of the turns once 4 of its notes are in play, so missing flats brings back the flats you miss, not more flats overall. Three sharps or three flats in a row only happen when the third is a new note, or when nothing else is in reach.
+
 | # | Label on screen | When |
 |---|---|---|
 | 1 | Memory test | A mastered note is due for a test. At most every 5th note |
 | 2 | Back again | You missed it, were slow or weren't timed, and its turn has come |
 | 2 | Mix-up check | You pressed this note's key by mistake for another one |
-| 3 | (none) | A new note, if you've met fewer than 8. After that, when fewer than 5 are still being learned and 3 notes have passed since the last new one |
+| 3 | (none) | A new note, if you've met fewer than 8. After that, when fewer than 5 are still being learned and 3 notes have passed since the last new one. With none being learned, there's no wait |
 | 4 | (none) | Otherwise, any note you've met. One with 0 points is 11 times as likely as a mastered one |
 
-**Coming back.** A missed note returns after about 3 notes, then 8, then 20. A slow or untimed one returns after 6, then 20. Another miss starts it over.
+**Coming back.** A missed note returns after about 3 notes, then 8, then 20. A slow or untimed one returns after 6, then 20. With sharps and flats on, it also waits for its kind's turn. Another miss starts it over.
 
 **Mix-ups.** If you press La for Sol, Sol comes back and La is shown 5 notes later, so you see them apart.
 
@@ -75,6 +77,10 @@ A note whose timed answers were all fast doesn't count as "being learned". So if
 Points are the number to watch. Accuracy can stay flat while you improve, because the trainer keeps showing you what you find hard.
 
 ## How it was checked
+
+The turns for naturals, sharps and flats were checked with simulated sessions of 150 notes. For a player who misses 40% of flats, flats went from 60–68% of the notes to 31–36% (counted from the 60th note on). A player who reads everything in about 0.9 seconds met all 39 notes of a clef by note 65 on average, instead of 102.
+
+The checks below are older, from before those turns.
 
 Simulated players practised 120 notes a day with the rules above, compared with starting from 3 notes and allowing any jump. Notes within two steps of the last one went from about 30% to 1% or less. In a beginner's first session, notes already seen among the last five went from 60% to 24%.
 

@@ -1,7 +1,7 @@
 // The learning engine. Everything it knows comes from replaying the answer log,
 // so changing a rule here re-reads your whole history under the new rule.
 
-import { keyOf, noteName, parseNote, type Clef, type Note } from './music';
+import { keyOf, noteName, parseNote, type Accidental, type Clef, type Note } from './music';
 import { sum } from './numbers';
 import type { Answer } from './session';
 
@@ -32,6 +32,8 @@ export const RULES = {
   startNotes: 8,
   /** Staff steps from one note to the next, at least, so you can't just count up from the last one. */
   minJump: 3,
+  /** Naturals, sharps and flats come equally often once this many of each are in play. */
+  fullTurn: 4,
   newNoteGap: 3,
 
   /** How many notes later a missed or slow note comes back, each time it's fast. */
@@ -275,7 +277,11 @@ export function pick(
     lastStep === undefined || Math.abs(note.step - lastStep) >= RULES.minJump;
   // In a narrow range there may be nothing far enough.
   const far = open.filter(isFar);
-  const ready = far.length ? far : open;
+  const reachable = far.length ? far : open;
+
+  // Naturals, sharps and flats take random turns, so the kind you miss most can't take over.
+  const sign = drawSign(reachable.map((n) => n.note), planner.recent, random);
+  const ready = reachable.filter((n) => n.note.accidental === sign);
 
   // 1. A test of a mastered note whose time has come.
   if (planner.count % RULES.reviewEvery === RULES.reviewEvery - 1) {
@@ -300,17 +306,32 @@ export function pick(
     if (open.length < 2 || starting || (learning < RULES.maxLearning && spaced)) {
       return chosen((unseen.find(isFar) ?? unseen[0]!).note, 'new');
     }
+    // Nothing left to learn: no need to wait.
+    const sameSign = unseen.find((n) => n.note.accidental === sign && isFar(n));
+    if (learning === 0 && sameSign) return chosen(sameSign.note, 'new');
   }
 
   // 4. Practice, where weaker notes are more likely: from 1 at 100 points to 11 at 0.
   if (!open.length) return chosen(all[0]!.note, 'practice');
   const fresh = open.filter((n) => n.id !== secondLast);
-  const choices = [fresh.filter(isFar), fresh].find((notes) => notes.length >= 3) ?? open;
+  const candidates = [fresh.filter(isFar), fresh].find((notes) => notes.length >= 3) ?? open;
+  const turn = candidates.filter((n) => n.note.accidental === sign);
+  const choices = turn.length ? turn : candidates;
   const weights = choices.map((n) => 1 + (100 - pointsOf(n.state)) / 10);
   let ticket = random() * sum(weights);
   const index = weights.findIndex((weight) => (ticket -= weight) < 0);
   const choice = choices.at(index)!;
   return chosen(choice.note, choice.state ? 'practice' : 'new');
+}
+
+/** Whether a natural, a sharp or a flat comes next. Never a third sharp or flat in a row, if it can be helped. */
+function drawSign(notes: Note[], recent: string[], random: () => number): Accidental | undefined {
+  const [last, secondLast] = recent.map((id) => parseNote(id.split(' ')[1]!).accidental);
+  const rested = notes.filter((n) => n.accidental === 0 || n.accidental !== last || last !== secondLast);
+  const tickets = ([0, 1, -1] as const).flatMap((sign) =>
+    (rested.length ? rested : notes).filter((n) => n.accidental === sign).slice(0, RULES.fullTurn),
+  );
+  return tickets[Math.floor(random() * tickets.length)]?.accidental;
 }
 
 /** Notes down what was just shown. */

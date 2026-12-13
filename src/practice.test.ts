@@ -91,6 +91,31 @@ it('learns the same live as from the saved log', () => {
   expect(replay(p.answers)).toEqual(closeCard(p).model);
 });
 
+it.each(['gradual', 'all'] as const)('mixes in sharps and flats evenly, even if you keep missing flats (%s)', (newNotes) => {
+  let seed = 5;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let p = startPractice({ ...DEFAULT_SETTINGS, accidentals: true, newNotes }, EMPTY_MODEL, 1, random);
+  const shown: { accidental: number; reason: string }[] = [];
+  for (let i = 1; i <= 1200; i++) {
+    const { note, reason } = p.current;
+    shown.push({ accidental: note.accidental, reason });
+    const key = keyOf(note);
+    if (note.accidental === -1 && random() < 0.5) p = pressKey(p, key === 60 ? 62 : 60, 900, i);
+    p = nextNote(pressKey(p, key, 900, i), i, random);
+  }
+  const settled = shown.slice(200);
+  for (const accidental of [-1, 0, 1]) {
+    const share = settled.filter((s) => s.accidental === accidental).length / settled.length;
+    expect(share).toBeGreaterThan(0.28);
+    expect(share).toBeLessThan(0.4);
+  }
+  // Only a note you've never met may make it three in a row.
+  const threes = shown.filter(
+    (s, i) => s.accidental && i > 1 && [1, 2].every((back) => shown[i - back]!.accidental === s.accidental),
+  );
+  expect(threes.every((s) => s.reason === 'new')).toBe(true);
+});
+
 it('opens up faster the better you are', () => {
   const notesMetIn120 = (missEvery: number) => {
     let seed = 3;

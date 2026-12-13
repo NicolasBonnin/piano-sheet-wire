@@ -226,6 +226,14 @@ describe('pick', () => {
     expect(next(never, later, 0, undefined, wide)[1]).not.toBe('new');
   });
 
+  it('skips the wait for a new note when nothing is being learned', () => {
+    const known = ['C4', 'G4', 'C5', 'F5', 'E4', 'B4', 'A4', 'D5'];
+    const planner = { ...later, lastNewAt: 19 };
+    expect(next(solidNotes(...known), planner, 0, undefined, wide)).toEqual(['E5', 'new']);
+    const oneShaky = learn(shaky('D5'), solidNotes(...known.slice(0, -1)));
+    expect(next(oneShaky, planner, 0, undefined, wide)[1]).not.toBe('new');
+  });
+
   it('jumps at least three steps from the last note', () => {
     const known = solidNotes(...wide.map(noteName));
     for (const last of wide) {
