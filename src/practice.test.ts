@@ -1,17 +1,46 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_MODEL, replay } from './engine';
 import { keyOf } from './music';
-import { changeClef, closeCard, nextNote, pressKey, startPractice, type Practice } from './practice';
+import { changeClef, closeCard, nextNote, pressKey, restart, startPractice, type Practice } from './practice';
 import { DEFAULT_SETTINGS } from './settings';
 
 // The first note is always C4, key 60.
-const start = () => startPractice(DEFAULT_SETTINGS, EMPTY_MODEL, 1000);
+const warmUp = () => startPractice(DEFAULT_SETTINGS, EMPTY_MODEL, 1000);
+/** Past the warm-up, but still on C4. */
+const start = (): Practice => ({ ...warmUp(), warmUp: false });
 const press = (practice: Practice, key: number, ms = 800) => pressKey(practice, key, ms, 2000);
+
+describe('warm-up', () => {
+  it('starts the session with the first note, without counting it', () => {
+    let p = press(press(warmUp(), 62), 62);
+    expect(p).toMatchObject({ warmUp: true, solved: false, wrongKeys: [62] });
+    p = press(p, 60);
+    expect(p).toMatchObject({ id: 2000, solved: true, correct: 0, strikes: 0, answers: [], model: EMPTY_MODEL });
+    p = nextNote(p, 2000);
+    expect(p).toMatchObject({ warmUp: false, solved: false, wrongKeys: [] });
+    expect(press(p, keyOf(p.current.note))).toMatchObject({ correct: 1, answers: [{ sessionId: 2000 }] });
+  });
+
+  it('goes on after changing clef, until a note is solved', () => {
+    const p = changeClef(press(warmUp(), 62), 'bass', 2000);
+    expect(p).toMatchObject({ warmUp: true, wrongKeys: [], current: { clef: 'bass' } });
+  });
+});
+
+it('restarts on the same note, which no longer counts', () => {
+  const missed = press(nextNote(press(start(), 60), 2000), 60);
+  const p = restart(missed, 5000);
+  expect(p).toMatchObject({ id: 5000, warmUp: true, solved: false, answers: [], correct: 0, strikes: 0, wrongKeys: [] });
+  expect(p.current).toEqual(missed.current);
+  expect(p.model).toEqual(replay(missed.answers));
+  expect(p.planner.comebacks.size).toBeGreaterThan(0);
+  expect(press(p, keyOf(p.current.note))).toMatchObject({ solved: true, correct: 0, answers: [] });
+});
 
 describe('answering', () => {
   it('scores the right key and moves on when asked', () => {
     const solved = press(start(), 60);
-    expect(solved).toMatchObject({ correct: 1, strikes: 0, solved: true, last: { ms: 800, outcome: 'fast' } });
+    expect(solved).toMatchObject({ correct: 1, strikes: 0, solved: true });
     const next = nextNote(solved, 2000);
     expect(next.solved).toBe(false);
     expect(next.current.note).not.toEqual(solved.current.note);
@@ -22,7 +51,7 @@ describe('answering', () => {
     expect(p).toMatchObject({ strikes: 3, correct: 0, wrongKeys: [62, 72], solved: false });
     expect(p.current).toEqual(start().current);
     p = press(p, 60);
-    expect(p).toMatchObject({ strikes: 3, correct: 1, last: { outcome: 'missed' } });
+    expect(p).toMatchObject({ strikes: 3, correct: 1 });
     expect(nextNote(p, 2000).wrongKeys).toEqual([]);
   });
 
@@ -69,7 +98,7 @@ it('opens up faster the better you are', () => {
   const notesMetIn120 = (missEvery: number) => {
     let seed = 3;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    let p = startPractice(DEFAULT_SETTINGS, EMPTY_MODEL, 1, random);
+    let p = startPractice({ ...DEFAULT_SETTINGS, accidentals: true }, EMPTY_MODEL, 1, random);
     for (let i = 1; i <= 120; i++) {
       const key = keyOf(p.current.note);
       if (i % missEvery === 0) p = pressKey(p, key === 60 ? 62 : 60, 900, i);

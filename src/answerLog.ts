@@ -22,3 +22,8 @@ export async function saveAnswer(answer: Answer): Promise<void> {
 export async function loadAnswers(): Promise<Answer[]> {
   return (await open()).getAll('answers');
 }
+
+/** Erases every answer, and with them all progress. */
+export async function clearAnswers(): Promise<void> {
+  await (await open()).clear('answers');
+}

@@ -4,9 +4,7 @@ import { Keyboard } from './Keyboard';
 import { CLEFS, keyOf, type Clef } from './music';
 import { loadPiano, playKey } from './piano';
 import { ProgressView } from './ProgressView';
-import { seconds } from './format';
-import { SessionPanel } from './SessionPanel';
-import { loadSettings, notePool, saveSettings, type Settings } from './settings';
+import { loadSettings, saveSettings, type Settings } from './settings';
 import { SettingsView } from './SettingsView';
 import { Staff } from './Staff';
 import { usePractice } from './usePractice';
@@ -17,7 +15,7 @@ const CLEF_OPTIONS: { clef: Clef; label: string }[] = [
 ];
 
 const REASONS: Record<Reason, string | undefined> = {
-  new: 'New note',
+  new: undefined,
   comeback: 'Back again',
   mixUp: 'Mix-up check',
   review: 'Memory test',
@@ -31,7 +29,10 @@ type View = 'practice' | 'progress' | 'settings';
 export function App() {
   const [view, setView] = useState<View>('practice');
   const [settings, setSettings] = useState(loadSettings);
-  const { log, model, practice, endedIdle, saveFailed, start, end, press } = usePractice(settings);
+  const { log, model, practice, canPlay, saveFailed, end, press, reset } = usePractice(
+    settings,
+    view === 'practice',
+  );
   // An object, so that hitting the same key twice restarts the timer.
   const [rightKey, setRightKey] = useState<{ key: number }>();
   const [soundFailed, setSoundFailed] = useState(false);
@@ -55,6 +56,12 @@ export function App() {
     setSettings((current) => ({ ...current, ...changes }));
   }
 
+  /** Leaving the piano ends the session. */
+  function open(next: View) {
+    if (next !== 'practice') end();
+    setView(next);
+  }
+
   function pressPiano(key: number) {
     playKey(key);
     if (practice && !practice.solved && key === keyOf(practice.current.note)) setRightKey({ key });
@@ -62,7 +69,6 @@ export function App() {
   }
 
   const { firstKey, lastKey } = CLEFS[settings.clef];
-  const last = practice?.last;
 
   return (
     <main className="card">
@@ -83,37 +89,30 @@ export function App() {
             ))}
           </div>
         )}
-        {practice ? (
-          <div className="actions">
-            <p className="score">
-              <span className="correct" aria-label={`${practice.correct} correct`}>
-                ✓ {practice.correct}
-              </span>
-              <span className="strikes" aria-label={`${practice.strikes} strikes`}>
-                ✗ {practice.strikes}
-              </span>
-            </p>
-            <button type="button" className="plain" onClick={() => end()}>
-              End
-            </button>
-          </div>
-        ) : view === 'practice' ? (
+        {view === 'practice' ? (
           <nav className="actions">
-            <button type="button" className="plain" onClick={() => setView('progress')}>
+            <button type="button" className="plain" onClick={() => open('progress')}>
               Progress
             </button>
-            <button type="button" className="plain" onClick={() => setView('settings')}>
+            <button type="button" className="plain" onClick={() => open('settings')}>
               Settings
             </button>
           </nav>
         ) : (
-          <button type="button" className="plain" onClick={() => setView('practice')}>
+          <button type="button" className="plain" onClick={() => open('practice')}>
             Back
           </button>
         )}
       </header>
 
-      {view === 'settings' && <SettingsView settings={settings} onChange={changeSettings} />}
+      {view === 'settings' && (
+        <SettingsView
+          settings={settings}
+          onChange={changeSettings}
+          hasProgress={Boolean(log?.length)}
+          onReset={reset}
+        />
+      )}
       {view === 'progress' && <ProgressView settings={settings} log={log ?? []} model={model} />}
       {view === 'practice' && (
         <>
@@ -122,33 +121,19 @@ export function App() {
               <>
                 <p className="cue">
                   <span className="reason">{REASONS[practice.current.reason]}</span>
-                  <span>
-                    {last && (
-                      <b className={last.outcome}>
-                        {last.outcome === 'missed' ? 'Missed' : seconds(last.ms)}
-                        {last.outcome === 'fast' && ' · fast'}
-                        {last.outcome === 'slow' && ' · slow'}
-                      </b>
-                    )}{' '}
-                    Target {seconds(practice.model.targetMs[settings.clef])}
+                  <span className="score">
+                    <span className="correct" aria-label={`${practice.correct} correct`}>
+                      ✓ {practice.correct}
+                    </span>
+                    <span className="strikes" aria-label={`${practice.strikes} strikes`}>
+                      ✗ {practice.strikes}
+                    </span>
                   </span>
                 </p>
                 <Staff clef={practice.current.clef} note={practice.current.note} />
               </>
             ) : (
-              <SessionPanel
-                log={log}
-                settings={settings}
-                title={
-                  endedIdle === undefined
-                    ? 'Last session'
-                    : endedIdle
-                      ? 'Session ended after 2 minutes without an answer'
-                      : 'Session summary'
-                }
-                canStart={notePool(settings, settings.clef).length > 1}
-                onStart={start}
-              />
+              !canPlay && <p className="hint">This range has too few notes. Widen it in Settings.</p>
             )}
           </div>
           <Keyboard

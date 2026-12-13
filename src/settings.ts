@@ -17,7 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
   clef: 'treble',
   names: 'solfege',
   range: { treble: CLEFS.treble.defaultRange, bass: CLEFS.bass.defaultRange },
-  accidentals: true,
+  accidentals: false,
   positions: 'both',
   newNotes: 'gradual',
   next: 'immediate',

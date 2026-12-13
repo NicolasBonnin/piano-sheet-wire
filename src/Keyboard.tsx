@@ -89,7 +89,7 @@ export function Keyboard({ firstKey, lastKey, names, wrongKeys, rightKey, onPres
           />
           {key % 12 === 0 && (
             <text x={x + WHITE_WIDTH / 2} y={WHITE_HEIGHT - 13}>
-              {displayName(keyName(key), names)}
+              {keyName(key)}
             </text>
           )}
           {key === MIDDLE_C && <circle cx={x + WHITE_WIDTH / 2} cy={WHITE_HEIGHT - 6} r={1.8} />}

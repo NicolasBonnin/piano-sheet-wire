@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CLEFS, noteName, type Clef } from './music';
 import { displayName } from './names';
 import { notePool, type Settings } from './settings';
@@ -7,7 +8,12 @@ interface Props {
   onChange: (changes: Partial<Settings>) => void;
 }
 
-export function SettingsView({ settings, onChange }: Props) {
+interface ResetProps {
+  hasProgress: boolean;
+  onReset: () => Promise<void>;
+}
+
+export function SettingsView({ settings, onChange, hasProgress, onReset }: Props & ResetProps) {
   return (
     <div className="page settings">
       <Choice
@@ -63,6 +69,52 @@ export function SettingsView({ settings, onChange }: Props) {
         ]}
         onChange={(next) => onChange({ next })}
       />
+      <ResetSetting hasProgress={hasProgress} onReset={onReset} />
+    </div>
+  );
+}
+
+function ResetSetting({ hasProgress, onReset }: ResetProps) {
+  const [asking, setAsking] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  function erase() {
+    setAsking(false);
+    setFailed(false);
+    onReset().catch((error: unknown) => {
+      console.error('Could not erase the answers', error);
+      setFailed(true);
+    });
+  }
+
+  return (
+    <div className="setting">
+      <div>
+        <span>Reset progress</span>
+        <small role="status">
+          {failed
+            ? 'Your progress couldn’t be erased. Try again.'
+            : !hasProgress
+              ? 'There’s no progress to erase.'
+              : asking
+                ? 'Erase every answer in both clefs? This can’t be undone.'
+                : 'Start over from zero, in both clefs. Your settings stay.'}
+        </small>
+      </div>
+      {asking ? (
+        <div className="actions">
+          <button type="button" className="plain" autoFocus onClick={() => setAsking(false)}>
+            Cancel
+          </button>
+          <button type="button" className="plain danger" onClick={erase}>
+            Erase everything
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="plain" disabled={!hasProgress} onClick={() => setAsking(true)}>
+          Reset…
+        </button>
+      )}
     </div>
   );
 }

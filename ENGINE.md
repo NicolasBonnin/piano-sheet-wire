@@ -2,7 +2,7 @@
 
 The rules the app uses to decide what to show, when, and how well you're doing. All the numbers live in `RULES` in [src/engine.ts](src/engine.ts).
 
-Nothing is stored except your answers. Points, targets and progress are worked out by replaying them, so changing a rule re-reads your whole history under the new rule.
+Nothing is stored except your answers, and Settings has a button to erase them. Points, targets and progress are worked out by replaying them, so changing a rule re-reads your whole history under the new rule.
 
 ## 1. What an answer is worth
 
@@ -37,12 +37,14 @@ This settles where about 9 in 10 right answers are fast, so it keeps asking for 
 
 The first rule that applies picks the note. The same note never shows twice in a row.
 
+The next note is also at least 3 staff steps away, so you have to read it instead of counting up from the last one. After Do4 comes Fa4 or higher, never Re4 or Mi4. A note that's due but too close waits its turn. Closer notes only appear when there aren't enough far ones to choose from, mostly in a narrow range.
+
 | # | Label on screen | When |
 |---|---|---|
 | 1 | Memory test | A mastered note is due for a test. At most every 5th note |
 | 2 | Back again | You missed it or were slow, and its turn has come |
 | 2 | Mix-up check | You pressed this note's key by mistake for another one |
-| 3 | New note | Fewer than 3 notes are still being learned, and 3 notes have passed since the last new one |
+| 3 | (none) | A new note, if you've met fewer than 8. After that, when fewer than 5 are still being learned and 3 notes have passed since the last new one |
 | 4 | (none) | Otherwise, any note you've met. One with 0 points is 11 times as likely as a mastered one |
 
 **Coming back.** A missed note returns after about 3 notes, then 8, then 20. A slow one returns after 6, then 20. Another miss starts it over.
@@ -55,14 +57,15 @@ The first rule that applies picks the note. The same note never shows twice in a
 
 1. **Landmarks:** the notes others are read from. Do4, Sol4, Do5, Fa5 and Mi4 in treble; Do4, Fa3, Do3, Sol2 and La3 in bass.
 2. **The other naturals,** from the middle of the staff outwards.
-3. **Sharps and flats,** the most common first: Fa♯, Si♭, Do♯, Mi♭, Sol♯… Mi♯, Do♭, Si♯ and Fa♭ come last.
+3. **Sharps and flats,** if you turn them on in Settings. The most common first: Fa♯, Si♭, Do♯, Mi♭, Sol♯… Mi♯, Do♭, Si♯ and Fa♭ come last.
 
 A note you've only ever answered fast doesn't count as "being learned". So if you already read well, the whole range opens up in one session, and if you're starting out, it waits for you.
 
 ## 5. What you can see
 
-- **After a session:** points gained, notes met and mastered, score, times and slowest notes.
-- **Progress:** points and mastery for the clef, the strength of every note on the staff, your weakest notes, what kind of mistakes you make, and daily charts.
+- **While you play:** your score and why a note was picked. Times are measured but not shown.
+- **Progress, last session:** points gained, notes met and mastered, score, times and slowest notes.
+- **Progress, overall:** points and mastery for the clef, the strength of every note on the staff, your weakest notes, what kind of mistakes you make, and daily charts.
 - **Trend of a note:** its last 5 answers against the 5 before.
 - **Daily streak:** days in a row with at least 20 notes.
 
@@ -70,4 +73,6 @@ Points are the number to watch. Accuracy can stay flat while you improve, becaus
 
 ## How it was checked
 
-Simulated players practised 120 notes a day for 45 days (a rough model of learning, not proof with real people). An expert met all 39 notes of a clef in the first session, and a beginner 12. By day 10 the beginner's weakest notes were stronger than with random notes. In the first days random notes did slightly better on average, because they spread practice over every note at once.
+Simulated players practised 120 notes a day with the rules above, compared with starting from 3 notes and allowing any jump. Notes within two steps of the last one went from about 30% to 1% or less. In a beginner's first session, notes already seen among the last five went from 60% to 24%.
+
+An earlier check used those older rules, with sharps and flats on. Simulated players practised 120 notes a day for 45 days (a rough model of learning, not proof with real people). An expert met all 39 notes of a clef in the first session, and a beginner 12. By day 10 the beginner's weakest notes were stronger than with random notes. In the first days random notes did slightly better on average, because they spread practice over every note at once.

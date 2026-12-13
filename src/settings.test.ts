@@ -28,7 +28,7 @@ describe('parseSettings', () => {
       clef: 'bass',
       names: 'letters',
       range: { treble: [25, 42], bass: [18, 20] },
-      accidentals: false,
+      accidentals: true,
       positions: 'lines',
       newNotes: 'all',
       next: 'afterSound',
@@ -42,23 +42,24 @@ describe('notePool', () => {
     ['treble', 'C4', 'A5'],
     ['bass', 'E2', 'C4'],
   ])('covers the default %s range, %s to %s', (clef, low, high) => {
-    const naturals = notePool({ ...DEFAULT_SETTINGS, accidentals: false }, clef);
+    const naturals = notePool(DEFAULT_SETTINGS, clef);
     expect(naturals).toHaveLength(13);
     const sorted = naturals.toSorted((a, b) => a.step - b.step).map(noteName);
     expect([sorted[0], sorted.at(-1)]).toEqual([low, high]);
-    expect(pool(clef)).toHaveLength(39);
+    expect(pool(clef, { accidentals: true })).toHaveLength(39);
   });
 
   it('starts from landmarks and brings sharps and flats last', () => {
     expect(pool('treble').slice(0, 5)).toEqual(['C4', 'G4', 'C5', 'F5', 'E4']);
     expect(pool('bass').slice(0, 3)).toEqual(['C4', 'F3', 'C3']);
-    expect(pool('treble').slice(0, 13).every((n) => n.length === 2)).toBe(true);
-    expect(pool('treble').slice(13, 15)).toEqual(expect.arrayContaining(['F#4', 'F#5']));
+    const withAccidentals = pool('treble', { accidentals: true });
+    expect(withAccidentals.slice(0, 13).every((n) => n.length === 2)).toBe(true);
+    expect(withAccidentals.slice(13, 15)).toEqual(expect.arrayContaining(['F#4', 'F#5']));
   });
 
   it('can keep to lines or spaces', () => {
     for (const [positions, remainder] of [['lines', 0], ['spaces', 1]] as const) {
-      const notes = notePool({ ...DEFAULT_SETTINGS, positions }, 'treble');
+      const notes = notePool({ ...DEFAULT_SETTINGS, accidentals: true, positions }, 'treble');
       expect(notes.every((n) => Math.abs(staffPosition(n, 'treble') % 2) === remainder)).toBe(true);
     }
   });
@@ -66,7 +67,7 @@ describe('notePool', () => {
   it('never leaves the piano, even at the widest range', () => {
     const range = { treble: CLEFS.treble.widestRange, bass: CLEFS.bass.widestRange };
     for (const clef of ['treble', 'bass'] as const) {
-      const keys = notePool({ ...DEFAULT_SETTINGS, range }, clef).map(keyOf);
+      const keys = notePool({ ...DEFAULT_SETTINGS, accidentals: true, range }, clef).map(keyOf);
       expect(Math.min(...keys)).toBeGreaterThanOrEqual(CLEFS[clef].firstKey);
       expect(Math.max(...keys)).toBeLessThanOrEqual(CLEFS[clef].lastKey);
     }

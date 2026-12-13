@@ -134,8 +134,8 @@ describe('reviews', () => {
 
 describe('pick', () => {
   const pool = ['C4', 'G4', 'C5', 'F5', 'E4', 'A4'].map(parseNote);
-  const next = (model: Model, planner: Planner, now = 0, random = () => 0.5) => {
-    const p = pick(model, planner, 'treble', pool, 'gradual', now, random);
+  const next = (model: Model, planner: Planner, now = 0, random = () => 0.5, notes = pool) => {
+    const p = pick(model, planner, 'treble', notes, 'gradual', now, random);
     return [noteName(p.note), p.reason];
   };
   const solidNotes = (...notes: string[]) => learn(notes.flatMap((n) => repeat(4, card(n))));
@@ -171,11 +171,47 @@ describe('pick', () => {
     expect([...after('F5').keys()]).toEqual(['treble G4']);
   });
 
-  it('holds new notes back while three are being learned', () => {
-    const shaky = ['C4', 'G4', 'C5'].map((n) => card(n, 900, ['D4']));
-    const planner = { ...NEW_PLANNER, count: 20, recent: ['treble C5', 'treble G4'] };
-    expect(next(learn(shaky), planner)[1]).not.toBe('new');
-    expect(next(learn(shaky.slice(1)), planner)).toEqual(['C4', 'new']);
+  const wide = ['C4', 'G4', 'C5', 'F5', 'E4', 'B4', 'A4', 'D5', 'E5', 'F4'].map(parseNote);
+  const shaky = (...notes: string[]) => notes.map((n) => card(n, 900, ['D4']));
+  const later = { ...NEW_PLANNER, count: 20, recent: ['treble C4', 'treble G4'] };
+
+  it('brings new notes straight in until eight are in play', () => {
+    const planner = { ...later, lastNewAt: 19 };
+    const seven = learn(shaky('C4', 'G4', 'C5', 'F5', 'E4', 'B4', 'A4'));
+    expect(next(seven, planner, 0, undefined, wide)).toEqual(['D5', 'new']);
+    expect(next(learn([card('D5')], seven), planner, 0, undefined, wide)[1]).not.toBe('new');
+  });
+
+  it('then holds new notes back while five are being learned', () => {
+    const solid = solidNotes('B4', 'A4', 'D5');
+    const four = learn(shaky('C4', 'G4', 'C5', 'F5'), learn(repeat(4, card('E4')), solid));
+    const five = learn(shaky('C4', 'G4', 'C5', 'F5', 'E4'), solid);
+    expect(next(four, later, 0, undefined, wide)).toEqual(['E5', 'new']);
+    expect(next(five, later, 0, undefined, wide)[1]).not.toBe('new');
+  });
+
+  it('jumps at least three steps from the last note', () => {
+    const known = solidNotes(...wide.map(noteName));
+    for (const last of wide) {
+      const planner = { ...NEW_PLANNER, recent: [`treble ${noteName(last)}`] };
+      for (let i = 0; i < 20; i++) {
+        const { note } = pick(known, planner, 'treble', wide, 'gradual', 0, () => i / 20);
+        expect(Math.abs(note.step - last.step)).toBeGreaterThanOrEqual(3);
+      }
+    }
+    // New notes too: E5 is next in line, but it's right beside D5.
+    const eight = solidNotes('C4', 'G4', 'C5', 'F5', 'E4', 'B4', 'A4', 'D5');
+    const planner = { ...later, recent: ['treble D5'] };
+    expect(next(eight, planner, 0, undefined, wide)).toEqual(['F4', 'new']);
+  });
+
+  it('makes a comeback wait while it is too close to the last note', () => {
+    const known = solidNotes(...wide.map(noteName));
+    const comebacks: Planner['comebacks'] = new Map([['treble B4', { due: 5, gaps: [], reason: 'comeback' }]]);
+    const after = (last: string) =>
+      next(known, { ...NEW_PLANNER, count: 5, comebacks, recent: [`treble ${last}`] }, 0, undefined, wide);
+    expect(after('A4')[0]).not.toBe('B4');
+    expect(after('C4')).toEqual(['B4', 'comeback']);
   });
 
   it('tests due notes first on every fifth note', () => {

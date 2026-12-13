@@ -39,11 +39,13 @@ How it behaves:
 
 ## Log and sessions (R10–R15)
 
-- **Start and end (R11):** the first note appears on Start, so its time is fair. A session ends with End, by closing the page, or after 2 minutes without an answer. Outside a session the piano plays but nothing counts.
-- **What's saved:** every answer, right or wrong, the moment it's given.
+- **Start and end (R11):** there's no Start button: a note is always waiting. The first one is a warm-up that isn't timed, scored or saved, so every time is fair. A session ends by opening Progress or Settings, closing the page, or after 10 seconds without an answer. Then the note stays on screen but no longer counts, like a warm-up.
+- **What's saved:** every answer after the warm-up, right or wrong, the moment it's given.
 - **Response time (Q6):** from the note appearing to the key being released. Averages count right answers only; wrong clicks are saved with their own time. Time in another tab doesn't count.
 - **Accuracy:** right answers out of all answers, so three strikes on one note count three times.
-- **Summary:** shown when a session ends. After a reload, the last session is shown.
+- **No times while playing:** they're measured, but only shown in Progress, so practice doesn't feel like a race.
+- **Summary:** the last session is summed up in Progress.
+- **Reset:** a button in Settings erases every answer, and with them all progress. Settings stay.
 
 ## Release
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { RULES, type Model } from './engine';
 import { percent, seconds, whole } from './format';
+import { LastSession } from './LastSession';
 import { LineChart } from './LineChart';
 import { staffPosition, type Accidental, type Clef } from './music';
 import { displayName, type NoteNames } from './names';
@@ -64,6 +65,8 @@ export function ProgressView({ settings, log, model }: { settings: Settings; log
         <Stat label="Target time" value={seconds(model.targetMs[clef])} detail={` goal ${seconds(RULES.goalMs)}`} />
         <Stat label="Daily streak" value={streakDays === 1 ? '1 day' : `${streakDays} days`} />
       </dl>
+
+      {log.length > 0 && <LastSession log={log} settings={settings} />}
 
       <Heatmap clef={clef} stats={stats} names={names} />
 

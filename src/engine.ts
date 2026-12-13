@@ -27,7 +27,11 @@ export const RULES = {
   /** Below this a note is still being learned, unless it's only had fast answers. */
   learnedPoints: 60,
   /** New notes wait while this many are still being learned. */
-  maxLearning: 3,
+  maxLearning: 5,
+  /** New notes come straight in until this many are in play. */
+  startNotes: 8,
+  /** Staff steps from one note to the next, at least, so you can't just count up from the last one. */
+  minJump: 3,
   newNoteGap: 3,
 
   /** How many notes later a missed or slow note comes back, each time it's fast. */
@@ -252,17 +256,24 @@ export function pick(
   const unseen = all.filter((n) => !n.state);
   const known = newNotes === 'all' ? all : all.filter((n) => n.state);
   const open = known.filter((n) => n.id !== last);
+  const [lastClef, lastName] = last?.split(' ') ?? [];
+  const lastStep = lastClef === clef ? parseNote(lastName!).step : undefined;
+  const isFar = ({ note }: { note: Note }) =>
+    lastStep === undefined || Math.abs(note.step - lastStep) >= RULES.minJump;
+  // In a narrow range there may be nothing far enough.
+  const far = open.filter(isFar);
+  const ready = far.length ? far : open;
 
   // 1. A test of a mastered note whose time has come.
   if (planner.count % RULES.reviewEvery === RULES.reviewEvery - 1) {
-    const [due] = open
+    const [due] = ready
       .filter((n) => n.state?.review && n.state.review.at <= now)
       .sort((a, b) => a.state!.review!.at - b.state!.review!.at);
     if (due) return chosen(due.note, 'review');
   }
 
   // 2. A missed, slow or mixed-up note whose turn has come.
-  const [comeback] = open
+  const [comeback] = ready
     .map((n) => ({ ...n, plan: planner.comebacks.get(n.id) }))
     .filter((n) => n.plan && n.plan.due <= planner.count)
     .sort((a, b) => a.plan!.due - b.plan!.due);
@@ -272,13 +283,16 @@ export function pick(
   if (newNotes === 'gradual' && unseen.length) {
     const learning = known.filter((n) => isLearning(n.state!)).length;
     const spaced = planner.count - planner.lastNewAt >= RULES.newNoteGap;
-    if (open.length < 2 || (learning < RULES.maxLearning && spaced)) return chosen(unseen[0]!.note, 'new');
+    const starting = known.length < RULES.startNotes;
+    if (open.length < 2 || starting || (learning < RULES.maxLearning && spaced)) {
+      return chosen((unseen.find(isFar) ?? unseen[0]!).note, 'new');
+    }
   }
 
   // 4. Practice, where weaker notes are more likely: from 1 at 100 points to 11 at 0.
   if (!open.length) return chosen(all[0]!.note, 'practice');
   const fresh = open.filter((n) => n.id !== secondLast);
-  const choices = fresh.length >= 3 ? fresh : open;
+  const choices = [fresh.filter(isFar), fresh].find((notes) => notes.length >= 3) ?? open;
   const weights = choices.map((n) => 1 + (100 - pointsOf(n.state)) / 10);
   let ticket = random() * sum(weights);
   const index = weights.findIndex((weight) => (ticket -= weight) < 0);

@@ -67,11 +67,9 @@ header h1 {
 
 .score {
   display: flex;
-  gap: 20px;
-  margin: 0 8px 0 0;
-  font-size: 1.4rem;
+  gap: 16px;
+  font-size: 1.2rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -124,21 +122,18 @@ select {
   box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
 }
 
-.start {
-  padding: 10px 36px;
-  border: 0;
-  border-radius: 8px;
-  background: #222;
-  color: #fff;
-  font-size: 1.1rem;
-}
-
-.start:disabled {
+.plain:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-/* Practice. The stage keeps its height between sessions, so the piano stays
+.danger {
+  border-color: var(--wrong);
+  background: var(--wrong);
+  color: #fff;
+}
+
+/* Practice. The stage keeps its height even without a note, so the piano stays
    put: the staff (84% wide, 232 by 120) plus the line above it. */
 
 .stage {
@@ -150,24 +145,12 @@ select {
 .cue {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   height: 24px;
   margin: 14px 0 0;
   color: var(--muted);
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
-}
-
-.cue b {
-  margin-right: 10px;
-  color: var(--ink);
-}
-
-.cue .fast {
-  color: var(--right);
-}
-
-.cue .missed {
-  color: var(--wrong);
 }
 
 .reason {
@@ -188,27 +171,8 @@ select {
   stroke-width: 0.45;
 }
 
-.panel {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  padding: 12px 0;
+.stage .hint {
   text-align: center;
-}
-
-.panel h1 {
-  font-size: 1.15rem;
-}
-
-.panel h2 {
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.gains p {
-  margin: 2px 0;
 }
 
 .hint,
@@ -388,6 +352,21 @@ select {
 .progress h2 {
   margin-bottom: 10px;
   font-size: 1rem;
+}
+
+.progress h3 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.gains {
+  margin: 12px 0;
+}
+
+.gains p {
+  margin: 2px 0;
 }
 
 .progress .stats,
@@ -572,7 +551,6 @@ footer a {
 
   .score {
     gap: 12px;
-    margin-right: 0;
     font-size: 1.1rem;
   }
 }
@@ -599,19 +577,6 @@ footer a {
 
   .staff {
     width: 28%;
-  }
-
-  .panel {
-    gap: 8px;
-    padding: 4px 0;
-  }
-
-  .stats dd {
-    font-size: 1.1rem;
-  }
-
-  .start {
-    padding: 6px 28px;
   }
 
   footer {

@@ -6,38 +6,8 @@ import type { Settings } from './settings';
 import { Stat } from './Stat';
 import { sessionGains } from './stats';
 
-interface Props {
-  /** Every saved answer, or undefined while it loads. */
-  log: Answer[] | undefined;
-  settings: Settings;
-  title: string;
-  canStart: boolean;
-  onStart: () => void;
-}
-
-export function SessionPanel({ log, settings, title, canStart, onStart }: Props) {
-  return (
-    <section className="panel">
-      {log?.length ? (
-        <LastSession title={title} log={log} settings={settings} />
-      ) : (
-        log && (
-          <p className="hint">
-            {settings.newNotes === 'gradual'
-              ? 'You start with a few notes. More join in as you get them right.'
-              : 'Find each note on the piano.'}
-          </p>
-        )
-      )}
-      {!canStart && <p className="hint">This range has too few notes. Widen it in Settings.</p>}
-      <button type="button" className="start" disabled={!log || !canStart} onClick={onStart}>
-        Start
-      </button>
-    </section>
-  );
-}
-
-function LastSession({ title, log, settings }: { title: string; log: Answer[]; settings: Settings }) {
+/** Sums up the latest session. Expects at least one answer. */
+export function LastSession({ log, settings }: { log: Answer[]; settings: Settings }) {
   const id = log.at(-1)!.sessionId;
   const answers = log.filter((a) => a.sessionId === id);
   const summary = summarize(answers);
@@ -47,8 +17,8 @@ function LastSession({ title, log, settings }: { title: string; log: Answer[]; s
   const sign = gains.points > 0 ? '+' : gains.points < 0 ? '−' : '';
 
   return (
-    <>
-      <h1>{title}</h1>
+    <section>
+      <h2>Last session</h2>
       <dl className="stats">
         <Stat label="Points" value={sign + whole(Math.abs(gains.points))} />
         <Stat label="Correct" value={String(summary.correct)} />
@@ -73,7 +43,7 @@ function LastSession({ title, log, settings }: { title: string; log: Answer[]; s
       )}
       {summary.slowest.length > 0 && (
         <div>
-          <h2>Slowest notes</h2>
+          <h3>Slowest notes</h3>
           <ol className="chips">
             {summary.slowest.map(({ clef, note, averageMs }) => (
               <li key={clef + note}>
@@ -84,6 +54,6 @@ function LastSession({ title, log, settings }: { title: string; log: Answer[]; s
           </ol>
         </div>
       )}
-    </>
+    </section>
   );
 }
