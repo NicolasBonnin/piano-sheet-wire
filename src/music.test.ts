@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { keyName, keyOf, ledgerLines, noteName, parseNote as n, staffPosition, type Clef } from './music';
+import {
+  CLEFS,
+  keyName,
+  keyOf,
+  ledgerLines,
+  nearestOctave,
+  noteName,
+  parseNote as n,
+  staffPosition,
+  type Clef,
+} from './music';
 
 describe('keyOf', () => {
   it.each([
@@ -24,6 +34,34 @@ it('names notes and keys', () => {
   expect(noteName(n('Cb4'))).toBe('Cb4');
   expect(keyName(60)).toBe('C4');
   expect(keyName(59)).toBe('B3');
+});
+
+describe('nearestOctave', () => {
+  it.each<[string, string, Clef, string]>([
+    ['C4', 'C5', 'treble', 'C5'],
+    ['B4', 'C4', 'treble', 'B3'],
+    ['C4', 'A5', 'treble', 'C6'],
+    ['E4', 'G2', 'bass', 'E2'],
+    // Past either end of the piano, it's the nearest one that exists.
+    ['D4', 'C6', 'treble', 'D5'],
+    ['B4', 'C2', 'bass', 'B2'],
+  ])('reads %s as an answer to %s in %s clef as %s', (pressed, shown, clef, expected) =>
+    expect(keyName(nearestOctave(keyOf(n(pressed)), keyOf(n(shown)), clef))).toBe(expected),
+  );
+
+  it('keeps the name of the key and stays on the piano', () => {
+    for (const clef of ['treble', 'bass'] as const) {
+      const { firstKey, lastKey } = CLEFS[clef];
+      for (let target = firstKey; target <= lastKey; target++) {
+        for (let key = 60; key < 72; key++) {
+          const nearest = nearestOctave(key, target, clef);
+          expect(nearest % 12).toBe(key % 12);
+          expect(nearest).toBeGreaterThanOrEqual(firstKey);
+          expect(nearest).toBeLessThanOrEqual(lastKey);
+        }
+      }
+    }
+  });
 });
 
 describe('staff layout', () => {

@@ -11,6 +11,9 @@ Nothing is stored except your answers, and Settings has a button to erase them. 
 | **Fast:** right on the first click, within your target time | 20 |
 | **Slow:** right on the first click, over the target | 16, down to 4 at three times the target |
 | **Missed:** any wrong click first | 0 |
+| **Untimed:** right on the first click, but it took over 10 seconds or was the first note of a session | None: the points stay as they were |
+
+With "Require octave" off, the right note in any octave is right. Those answers earn the same points and share the same history.
 
 Each clef and spelling counts as its own note: Sol♭4 and Fa♯4 share a key, but you read them differently.
 
@@ -29,7 +32,7 @@ Each clef has its own target. It starts at 3 seconds and follows you:
 
 - A fast answer makes it 0.5% shorter.
 - A slow answer makes it 4% longer.
-- A miss doesn't change it.
+- A miss or an untimed answer doesn't change it.
 
 This settles where about 9 in 10 right answers are fast, so it keeps asking for slightly more than is comfortable. It never goes under the 1 second goal or over 5 seconds.
 
@@ -42,12 +45,12 @@ The next note is also at least 3 staff steps away, so you have to read it instea
 | # | Label on screen | When |
 |---|---|---|
 | 1 | Memory test | A mastered note is due for a test. At most every 5th note |
-| 2 | Back again | You missed it or were slow, and its turn has come |
+| 2 | Back again | You missed it, were slow or weren't timed, and its turn has come |
 | 2 | Mix-up check | You pressed this note's key by mistake for another one |
 | 3 | (none) | A new note, if you've met fewer than 8. After that, when fewer than 5 are still being learned and 3 notes have passed since the last new one |
 | 4 | (none) | Otherwise, any note you've met. One with 0 points is 11 times as likely as a mastered one |
 
-**Coming back.** A missed note returns after about 3 notes, then 8, then 20. A slow one returns after 6, then 20. Another miss starts it over.
+**Coming back.** A missed note returns after about 3 notes, then 8, then 20. A slow or untimed one returns after 6, then 20. Another miss starts it over.
 
 **Mix-ups.** If you press La for Sol, Sol comes back and La is shown 5 notes later, so you see them apart.
 
@@ -59,7 +62,7 @@ The next note is also at least 3 staff steps away, so you have to read it instea
 2. **The other naturals,** from the middle of the staff outwards.
 3. **Sharps and flats,** if you turn them on in Settings. The most common first: Fa♯, Si♭, Do♯, Mi♭, Sol♯… Mi♯, Do♭, Si♯ and Fa♭ come last.
 
-A note you've only ever answered fast doesn't count as "being learned". So if you already read well, the whole range opens up in one session, and if you're starting out, it waits for you.
+A note whose timed answers were all fast doesn't count as "being learned". So if you already read well, the whole range opens up in one session, and if you're starting out, it waits for you.
 
 ## 5. What you can see
 

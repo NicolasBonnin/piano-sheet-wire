@@ -26,7 +26,7 @@ A web-based note-reading drill, modeled on musictheory.net's ["Keyboard Reverse"
 - **R1.** The app shows one note at a time on a single staff.
 - **R2.** The user picks the clef: **treble** or **bass**.
 - **R3.** The user answers by **clicking an on-screen piano keyboard**.
-- **R4.** The pressed key must match the note's **exact pitch and octave**.
+- **R4.** The pressed key must match the note's **exact pitch and octave**. With "Require octave" off, the pitch is enough.
 - **R5.** Enharmonic equivalents count as correct (for example, F♭5 = E5, B♯3 = C4).
 - **R6.** The app **plays the note's sound**.
 - **R7.** **Wrong answer:**
@@ -55,7 +55,7 @@ Every answer attempt records:
 | `noteShown` | Written note, including accidental and octave (e.g. `Fb5`) |
 | `keyPressed` | Pitch of the key clicked (e.g. `E5`) |
 | `correct` | Boolean |
-| `responseMs` | Time from note shown to answer, in milliseconds |
+| `responseMs` | Time from note shown to answer, in milliseconds. Empty when the time doesn't count |
 | `sessionId` | The session the answer belongs to |
 
 ### 5.2 Session summary
@@ -109,7 +109,7 @@ Based on musictheory.net's Customize panel. Final scope depends on Q3.
 | Note filter (drill specific notes) | ⏸ Later | Mostly replaced by adaptive weighting |
 | Key signatures | ⏸ Later | |
 | Challenge mode | ⏸ Later | Mostly replaced by adaptive weighting |
-| Require octave | ➖ Not a setting | Always required |
+| Require octave | ✅ Yes | Off by default on phones: one octave of piano, so the keys are big enough |
 | Note values | ➖ Not a setting | Always whole notes |
 
 - **R30.** Settings are saved in `localStorage`.

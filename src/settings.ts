@@ -10,6 +10,8 @@ export interface Settings {
   positions: 'both' | 'lines' | 'spaces';
   /** Bring notes in as you improve, or use the whole range from the start. */
   newNotes: 'gradual' | 'all';
+  /** Off: one octave of piano, and any octave is right. */
+  requireOctave: boolean;
   next: 'immediate' | 'afterSound';
 }
 
@@ -20,7 +22,9 @@ export const DEFAULT_SETTINGS: Settings = {
   accidentals: false,
   positions: 'both',
   newNotes: 'gradual',
-  next: 'immediate',
+  // Three octaves don't fit a phone held upright. Same width as in styles.css.
+  requireOctave: !globalThis.matchMedia?.('(max-width: 480px)').matches,
+  next: 'afterSound',
 };
 
 const STORAGE_KEY = 'piano-sheet-wire.settings';
@@ -59,6 +63,7 @@ export function parseSettings(json: string | null): Settings {
     accidentals: oneOf(saved.accidentals, [true, false], d.accidentals),
     positions: oneOf(saved.positions, ['both', 'lines', 'spaces'], d.positions),
     newNotes: oneOf(saved.newNotes, ['gradual', 'all'], d.newNotes),
+    requireOctave: oneOf(saved.requireOctave, [true, false], d.requireOctave),
     next: oneOf(saved.next, ['immediate', 'afterSound'], d.next),
   };
 }

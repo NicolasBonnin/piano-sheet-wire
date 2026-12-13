@@ -61,6 +61,20 @@ export function SettingsView({ settings, onChange, hasProgress, onReset }: Props
       <RangeSetting clef="treble" label="Treble range" settings={settings} onChange={onChange} />
       <RangeSetting clef="bass" label="Bass range" settings={settings} onChange={onChange} />
       <Choice
+        label="Require octave"
+        hint={
+          settings.requireOctave
+            ? 'Three octaves of piano. Only the exact key is right.'
+            : 'One octave of piano. The right note counts in any octave.'
+        }
+        value={settings.requireOctave}
+        options={[
+          [true, 'On'],
+          [false, 'Off'],
+        ]}
+        onChange={(requireOctave) => onChange({ requireOctave })}
+      />
+      <Choice
         label="Next note"
         value={settings.next}
         options={[

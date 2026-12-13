@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Reason } from './engine';
 import { Keyboard } from './Keyboard';
-import { CLEFS, keyOf, type Clef } from './music';
+import { CLEFS, keyOf, nearestOctave, type Clef } from './music';
 import { loadPiano, playKey } from './piano';
 import { ProgressView } from './ProgressView';
 import { loadSettings, saveSettings, type Settings } from './settings';
@@ -23,6 +23,9 @@ const REASONS: Record<Reason, string | undefined> = {
 };
 
 const RIGHT_KEY_MS = 400;
+
+/** The piano when any octave is right: C4 to B4, standing for them all. */
+const ONE_OCTAVE = { firstKey: 60, lastKey: 71 };
 
 type View = 'practice' | 'progress' | 'settings';
 
@@ -62,13 +65,20 @@ export function App() {
     setView(next);
   }
 
-  function pressPiano(key: number) {
+  const { requireOctave } = settings;
+  const { firstKey, lastKey } = requireOctave ? CLEFS[settings.clef] : ONE_OCTAVE;
+  /** Where a key is on the piano on screen. */
+  const onPiano = (key: number) => (requireOctave ? key : firstKey + (key % 12));
+
+  function pressPiano(pianoKey: number) {
+    const key =
+      practice && !requireOctave
+        ? nearestOctave(pianoKey, keyOf(practice.current.note), practice.current.clef)
+        : pianoKey;
     playKey(key);
     if (practice && !practice.solved && key === keyOf(practice.current.note)) setRightKey({ key });
     press(key);
   }
-
-  const { firstKey, lastKey } = CLEFS[settings.clef];
 
   return (
     <main className="card">
@@ -140,8 +150,9 @@ export function App() {
             firstKey={firstKey}
             lastKey={lastKey}
             names={settings.names}
-            wrongKeys={practice?.wrongKeys ?? []}
-            rightKey={rightKey?.key}
+            showOctaves={requireOctave}
+            wrongKeys={(practice?.wrongKeys ?? []).map(onPiano)}
+            rightKey={rightKey && onPiano(rightKey.key)}
             onPress={pressPiano}
           />
         </>

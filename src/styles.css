@@ -238,6 +238,12 @@ select {
   touch-action: none;
 }
 
+/* Keeps its keys close to the size they have on the full piano. */
+.keyboard.one-octave {
+  max-width: 40dvh;
+  margin: 0 auto;
+}
+
 .key {
   cursor: pointer;
 }
@@ -543,7 +549,7 @@ footer a {
   color: #6b6b6b;
 }
 
-/* Phones held upright: leave room for long scores. */
+/* Narrow screens: leave room for long scores. */
 @media (max-width: 480px) {
   .segments button {
     padding: 6px 10px;
@@ -552,6 +558,38 @@ footer a {
   .score {
     gap: 12px;
     font-size: 1.1rem;
+  }
+}
+
+/* Phones held upright: fill the screen, with the piano at the bottom by your thumbs. */
+@media (max-width: 480px) and (orientation: portrait) {
+  #root {
+    padding: 0;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .stage {
+    flex: 1;
+    grid-template-rows: auto 1fr;
+    align-items: center;
+  }
+
+  .stage .hint {
+    grid-row: 1 / -1;
+  }
+
+  .staff {
+    width: 100%;
+  }
+
+  .keyboard.one-octave {
+    max-width: none;
   }
 }
 
@@ -577,6 +615,10 @@ footer a {
 
   .staff {
     width: 28%;
+  }
+
+  .keyboard.one-octave {
+    max-width: 60dvh;
   }
 
   footer {

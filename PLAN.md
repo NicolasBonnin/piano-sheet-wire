@@ -32,16 +32,19 @@ The drill logic (picking notes, scoring, mastery, stats) is plain TypeScript wit
 How it behaves:
 
 - **Wrong answer (Q1):** you keep clicking until you find the right key. Each wrong click is a strike.
-- **Right answer (Q5):** the next note appears at once. Sound plays with the answer, not when the note is shown.
+- **Right answer (Q5):** the next note appears after the sound, 1 second later. Settings can make it appear right away. Sound plays with the answer, not when the note is shown.
 - **Answering:** the key counts on release. While holding, you can slide to another key, or off the piano to cancel.
 - **Range:** C4–A5 in treble and E2–C4 in bass by default, one ledger line each way. Settings can widen it to G3–C6 and C2–E4.
+- **Octave (R4):** "Require octave" in settings. On: three octaves of piano, and only the exact key is right. Off: one octave, and the right note counts in any octave. It starts off on phones, where three octaves don't fit, and on everywhere else. With one octave, each key sounds and is saved as the one nearest the note shown, so a right answer is always heard at its written pitch. Both modes share one history.
+- **Phones:** held upright, the app fills the screen with the piano at the bottom.
 - **Note names:** Do Re Mi by default, C D E in settings. The answer log always uses letters.
 
 ## Log and sessions (R10–R15)
 
-- **Start and end (R11):** there's no Start button: a note is always waiting. The first one is a warm-up that isn't timed, scored or saved, so every time is fair. A session ends by opening Progress or Settings, closing the page, or after 10 seconds without an answer. Then the note stays on screen but no longer counts, like a warm-up.
-- **What's saved:** every answer after the warm-up, right or wrong, the moment it's given.
+- **Start and end (R11):** there's no Start button: a note is always waiting. A session ends by opening Progress or Settings, or closing the page.
+- **What's saved:** every answer, right or wrong, the moment it's given.
 - **Response time (Q6):** from the note appearing to the key being released. Averages count right answers only; wrong clicks are saved with their own time. Time in another tab doesn't count.
+- **Answers without a time:** the first note of a session, and any answer after more than 10 seconds. They count as right or wrong like the rest, but stay out of every average and the target.
 - **Accuracy:** right answers out of all answers, so three strikes on one note count three times.
 - **No times while playing:** they're measured, but only shown in Progress, so practice doesn't feel like a race.
 - **Summary:** the last session is summed up in Progress.

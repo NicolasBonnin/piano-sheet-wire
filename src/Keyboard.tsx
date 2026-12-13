@@ -15,13 +15,15 @@ interface Props {
   firstKey: number;
   lastKey: number;
   names: NoteNames;
+  /** Off when the keys stand for every octave. */
+  showOctaves: boolean;
   wrongKeys: number[];
   /** The key just answered correctly, while it's lit. */
   rightKey: number | undefined;
   onPress: (key: number) => void;
 }
 
-export function Keyboard({ firstKey, lastKey, names, wrongKeys, rightKey, onPress }: Props) {
+export function Keyboard({ firstKey, lastKey, names, showOctaves, wrongKeys, rightKey, onPress }: Props) {
   // The key under a held click or finger. It only counts once released, so you
   // can slide to another key, or off the piano to cancel.
   const [heldKey, setHeldKey] = useState<number>();
@@ -38,6 +40,8 @@ export function Keyboard({ firstKey, lastKey, names, wrongKeys, rightKey, onPres
     }
   }
 
+  const label = (key: number) => (showOctaves ? keyName(key) : keyName(key).slice(0, -1));
+
   // Red wins: the key may already be a wrong answer to the next note.
   const mark = (key: number) =>
     wrongKeys.includes(key) ? ' wrong' : key === rightKey ? ' right' : '';
@@ -45,7 +49,7 @@ export function Keyboard({ firstKey, lastKey, names, wrongKeys, rightKey, onPres
   const keyProps = (key: number, color: 'white' | 'black') => ({
     className: `key ${color}${mark(key)}${key === heldKey ? ' held' : ''}`,
     role: 'button',
-    'aria-label': displayName(keyName(key), names),
+    'aria-label': displayName(label(key), names),
     onPointerDown: (event: PointerEvent) => {
       if (event.button !== 0) return;
       // Touches stay tied to the first key unless released from it.
@@ -63,7 +67,7 @@ export function Keyboard({ firstKey, lastKey, names, wrongKeys, rightKey, onPres
 
   return (
     <svg
-      className="keyboard"
+      className={showOctaves ? 'keyboard' : 'keyboard one-octave'}
       viewBox={`-1 -1 ${white.length * WHITE_WIDTH + 2} ${WHITE_HEIGHT + 2}`}
       role="group"
       aria-label="Piano"
@@ -89,10 +93,10 @@ export function Keyboard({ firstKey, lastKey, names, wrongKeys, rightKey, onPres
           />
           {key % 12 === 0 && (
             <text x={x + WHITE_WIDTH / 2} y={WHITE_HEIGHT - 13}>
-              {keyName(key)}
+              {label(key)}
             </text>
           )}
-          {key === MIDDLE_C && <circle cx={x + WHITE_WIDTH / 2} cy={WHITE_HEIGHT - 6} r={1.8} />}
+          {showOctaves && key === MIDDLE_C && <circle cx={x + WHITE_WIDTH / 2} cy={WHITE_HEIGHT - 6} r={1.8} />}
         </g>
       ))}
       {black.map(({ key, x }) => (

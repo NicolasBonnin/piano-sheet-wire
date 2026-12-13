@@ -56,6 +56,13 @@ export function keyName(key: number): string {
   return `${KEY_NAMES[key % 12]}${Math.floor(key / 12) - 1}`;
 }
 
+/** The key with the same name as `key` that's nearest to `target`, within the clef's piano. */
+export function nearestOctave(key: number, target: number, clef: Clef): number {
+  const { firstKey, lastKey } = CLEFS[clef];
+  const nearest = target + ((((key - target) % 12) + 18) % 12) - 6;
+  return nearest < firstKey ? nearest + 12 : nearest > lastKey ? nearest - 12 : nearest;
+}
+
 export function isBlackKey(key: number): boolean {
   return KEY_NAMES[key % 12]!.length > 1;
 }

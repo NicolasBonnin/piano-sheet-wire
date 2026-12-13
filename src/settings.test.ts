@@ -31,7 +31,8 @@ describe('parseSettings', () => {
       accidentals: true,
       positions: 'lines',
       newNotes: 'all',
-      next: 'afterSound',
+      requireOctave: false,
+      next: 'immediate',
     };
     expect(parseSettings(JSON.stringify(settings))).toEqual(settings);
   });
